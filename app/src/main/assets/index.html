@@ -1,505 +1,890 @@
-<style>
-  .dsp-panels-wrap {
-    margin-top: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .mode-bar {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .mode-btn {
-    background: #141b24;
-    color: #d6e4f0;
-    border: 1px solid #263547;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .mode-btn.active {
-    background: #18b976;
-    color: #07130e;
-    border-color: #18b976;
-  }
-  .rack-panel {
-    display: none;
-    background: #10161e;
-    border: 1px solid #223042;
-    border-radius: 14px;
-    padding: 12px;
-  }
-  .rack-panel.active {
-    display: block;
-  }
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    font-size: 12px;
-    color: #9fb3c8;
-  }
-  .panel-header strong {
-    color: #e6f1ff;
-    letter-spacing: 0.4px;
-  }
-  .mini-btn {
-    background: #1a2432;
-    color: #9ef5cf;
-    border: 1px solid #2b3d54;
-    border-radius: 8px;
-    padding: 5px 9px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .ge31-scroll {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 8px 4px 10px;
-  }
-  .ge31-band {
-    min-width: 34px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-  .ge31-val {
-    font-size: 10px;
-    color: #2ce094;
-    font-variant-numeric: tabular-nums;
-  }
-  .ge31-slider {
-    writing-mode: vertical-lr;
-    direction: rtl;
-    appearance: slider-vertical;
-    -webkit-appearance: slider-vertical;
-    width: 24px;
-    height: 120px;
-    accent-color: #18b976;
-    cursor: pointer;
-  }
-  .ge31-freq {
-    font-size: 10px;
-    color: #8ea4bc;
-  }
-  .ctrl-row {
-    background: #151d28;
-    border: 1px solid #223042;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
-  .ctrl-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    margin-bottom: 6px;
-  }
-  .ctrl-top span:last-child {
-    color: #2ce094;
-    font-weight: 600;
-  }
-  .ctrl-row input[type="range"] {
-    width: 100%;
-    accent-color: #18b976;
-  }
-  .led-meter-row {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 4px;
-    margin-top: 8px;
-  }
-  .led-seg {
-    height: 8px;
-    border-radius: 2px;
-    background: #1f2b3a;
-  }
-  .led-seg.on-green { background: #18b976; }
-  .led-seg.on-amber { background: #f5b727; }
-  .led-seg.on-red { background: #ef4444; }
-</style>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rack DSP Console</title>
+  <style>
+    :root {
+      --bg-main: #090e14;
+      --bg-card: #101722;
+      --bg-row: #16202e;
+      --border: #243347;
+      --text-main: #e8f1fb;
+      --text-muted: #93a7be;
+      --accent: #18b976;
+      --accent-bright: #2ce094;
+      --accent-dark: #07140f;
+      --warn: #f5b727;
+      --danger: #ef4444;
+    }
 
-<div class="dsp-panels-wrap">
-  <!-- Tombol Mode -->
-  <div class="mode-bar" id="dspModeBar">
-    <button type="button" class="mode-btn active" data-mode="PEQ">PEQ</button>
-    <button type="button" class="mode-btn" data-mode="31-Band">31-Band</button>
-    <button type="button" class="mode-btn" data-mode="X-Over">X-Over</button>
-    <button type="button" class="mode-btn" data-mode="Limiter">Limiter</button>
-    <button type="button" class="mode-btn" data-mode="Subwoofer">Subwoofer</button>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .rack-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 24px;
+    }
+
+    .rack-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rack-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      background: rgba(24, 185, 118, 0.16);
+      color: var(--accent-bright);
+      border: 1px solid rgba(24, 185, 118, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .status-badge.bypassed {
+      background: rgba(245, 183, 39, 0.16);
+      color: var(--warn);
+      border-color: rgba(245, 183, 39, 0.45);
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .file-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pick-btn, .bypass-btn, .mini-btn {
+      background: var(--bg-row);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bypass-btn.active {
+      background: var(--warn);
+      color: #161003;
+      border-color: var(--warn);
+    }
+
+    .file-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 68px;
+      background: var(--bg-row);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .mode-panel {
+      display: none;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .panel-head strong {
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .panel-readout {
+      color: var(--accent-bright);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .curve-box {
+      background: #070b10;
+      border: 1px solid #1d2939;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    canvas#peqCanvas {
+      display: block;
+      width: 100%;
+      height: 150px;
+    }
+
+    .ctrl-row {
+      background: var(--bg-row);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .ctrl-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .ctrl-val {
+      color: var(--accent-bright);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ge31-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 4px 10px;
+    }
+
+    .ge31-band {
+      min-width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ge31-val {
+      font-size: 10px;
+      color: var(--accent-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ge31-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      appearance: slider-vertical;
+      -webkit-appearance: slider-vertical;
+      width: 24px;
+      height: 125px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ge31-freq {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .led-meter-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .led-seg {
+      height: 8px;
+      border-radius: 2px;
+      background: #1d2939;
+    }
+
+    .led-seg.on-green { background: var(--accent); }
+    .led-seg.on-amber { background: var(--warn); }
+    .led-seg.on-red { background: var(--danger); }
+
+    .master-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .master-label {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .master-slider-wrap {
+      flex: 1;
+      min-width: 90px;
+    }
+
+    .master-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      min-width: 64px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="rack-wrap">
+    <!-- Header Rack -->
+    <div class="rack-card top-bar">
+      <div class="rack-title">RACK DSP CONSOLE</div>
+      <div class="status-badge" id="dspStatusBadge">DSP ACTIVE</div>
+    </div>
+
+    <!-- Pemutar Audio -->
+    <div class="rack-card">
+      <div class="file-row">
+        <span class="file-label">Pilih File Audio:</span>
+        <button type="button" class="pick-btn" id="pickFileBtn">Pilih File</button>
+        <span class="file-name" id="fileNameLabel">Belum ada file dipilih</span>
+        <button type="button" class="bypass-btn" id="bypassBtn">Bypass: OFF</button>
+        <input type="file" id="audioFileInput" accept="audio/*,video/*" style="display:none;" />
+      </div>
+      <audio id="audioPlayer" controls preload="metadata"></audio>
+    </div>
+
+    <!-- Baris Tombol Mode -->
+    <div class="rack-card">
+      <div class="mode-bar" id="modeBar">
+        <button type="button" class="mode-btn active" data-mode="PEQ">PEQ</button>
+        <button type="button" class="mode-btn" data-mode="31-Band">31-Band</button>
+        <button type="button" class="mode-btn" data-mode="X-Over">X-Over</button>
+        <button type="button" class="mode-btn" data-mode="Limiter">Limiter</button>
+        <button type="button" class="mode-btn" data-mode="Subwoofer">Subwoofer</button>
+      </div>
+    </div>
+
+    <!-- MODE 1: PEQ -->
+    <div class="rack-card mode-panel active" data-panel="PEQ">
+      <div class="panel-head">
+        <strong>MODE: PEQ</strong>
+        <span class="panel-readout" id="peqSummary">1005 Hz | -2.5 dB | Q 0.20</span>
+      </div>
+      <div class="curve-box">
+        <canvas id="peqCanvas" width="600" height="150"></canvas>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Gain</span>
+          <span class="ctrl-val" id="peqGainVal">-2.5 dB</span>
+        </div>
+        <input type="range" id="peqGainSlider" min="-15" max="15" step="0.5" value="-2.5" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Frequency</span>
+          <span class="ctrl-val" id="peqFreqVal">1005 Hz</span>
+        </div>
+        <input type="range" id="peqFreqSlider" min="20" max="18000" step="1" value="1005" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Q-Factor (Bandwidth)</span>
+          <span class="ctrl-val" id="peqQVal">0.20</span>
+        </div>
+        <input type="range" id="peqQSlider" min="0.1" max="10" step="0.05" value="0.20" />
+      </div>
+    </div>
+
+    <!-- MODE 2: 31-Band -->
+    <div class="rack-card mode-panel" data-panel="31-Band">
+      <div class="panel-head">
+        <strong>MODE: 31-BAND GEQ</strong>
+        <button type="button" class="mini-btn" id="resetGe31Btn">Flat 0 dB</button>
+      </div>
+      <div class="ge31-scroll" id="ge31Container"></div>
+    </div>
+
+    <!-- MODE 3: X-Over -->
+    <div class="rack-card mode-panel" data-panel="X-Over">
+      <div class="panel-head">
+        <strong>MODE: X-OVER</strong>
+        <span class="panel-readout" id="xoverSummary">HPF 80 Hz | LPF 3200 Hz</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>High-Pass / Low Cut</span>
+          <span class="ctrl-val" id="xoverHpfVal">80 Hz</span>
+        </div>
+        <input type="range" id="xoverHpfSlider" min="20" max="400" step="1" value="80" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Low-Pass / High Cut</span>
+          <span class="ctrl-val" id="xoverLpfVal">3200 Hz</span>
+        </div>
+        <input type="range" id="xoverLpfSlider" min="600" max="18000" step="50" value="3200" />
+      </div>
+    </div>
+
+    <!-- MODE 4: Limiter -->
+    <div class="rack-card mode-panel" data-panel="Limiter">
+      <div class="panel-head">
+        <strong>MODE: LIMITER</strong>
+        <span class="panel-readout" id="limiterGrVal">GR: 0.0 dB</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Threshold / Ceiling</span>
+          <span class="ctrl-val" id="limiterThreshVal">-1.0 dB</span>
+        </div>
+        <input type="range" id="limiterThreshSlider" min="-24" max="0" step="0.5" value="-1.0" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Release</span>
+          <span class="ctrl-val" id="limiterReleaseVal">80 ms</span>
+        </div>
+        <input type="range" id="limiterReleaseSlider" min="15" max="400" step="5" value="80" />
+      </div>
+      <div class="led-meter-row" id="limiterLedRow"></div>
+    </div>
+
+    <!-- MODE 5: Subwoofer -->
+    <div class="rack-card mode-panel" data-panel="Subwoofer">
+      <div class="panel-head">
+        <strong>MODE: SUBWOOFER</strong>
+        <span class="panel-readout" id="subSummary">LPF 85 Hz | +0.0 dB</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Sub Cutoff Frequency</span>
+          <span class="ctrl-val" id="subFreqVal">85 Hz</span>
+        </div>
+        <input type="range" id="subFreqSlider" min="40" max="180" step="1" value="85" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span>Sub Bass Level</span>
+          <span class="ctrl-val" id="subGainVal">+0.0 dB</span>
+        </div>
+        <input type="range" id="subGainSlider" min="-12" max="12" step="0.5" value="0" />
+      </div>
+    </div>
+
+    <!-- Master L-R -->
+    <div class="rack-card master-bar">
+      <div class="master-label">MASTER L-R</div>
+      <div class="master-slider-wrap">
+        <input type="range" id="masterGainSlider" min="-24" max="6" step="0.5" value="0" />
+      </div>
+      <div class="master-val" id="masterGainVal">+0.0 dB</span>
+    </div>
   </div>
 
-  <!-- Panel 31-Band GEQ -->
-  <div class="rack-panel" data-panel="31-Band">
-    <div class="panel-header">
-      <strong>31-BAND GRAPHIC EQ (-12 dB .. +12 dB)</strong>
-      <button type="button" class="mini-btn" id="resetGe31Btn">Flat 0 dB</button>
-    </div>
-    <div class="ge31-scroll" id="ge31Container"></div>
-  </div>
+  <script>
+    (function () {
+      const ISO_31_BANDS = [
+        20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160,
+        200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
+        2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
+      ];
 
-  <!-- Panel X-Over -->
-  <div class="rack-panel" data-panel="X-Over">
-    <div class="panel-header">
-      <strong>CROSSOVER 2-WAY / TOP-MID SPLIT</strong>
-      <span id="xoverSummary">HPF 80 Hz | LPF 3200 Hz</span>
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>Low Cut / High-Pass (Hz)</span>
-        <span id="xoverHpfVal">80 Hz</span>
-      </div>
-      <input type="range" id="xoverHpfSlider" min="20" max="300" step="1" value="80">
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>High Cut / Low-Pass (Hz)</span>
-        <span id="xoverLpfVal">3200 Hz</span>
-      </div>
-      <input type="range" id="xoverLpfSlider" min="800" max="16000" step="50" value="3200">
-    </div>
-  </div>
+      const state = {
+        mode: 'PEQ',
+        bypass: false,
+        peqFreq: 1005,
+        peqGain: -2.5,
+        peqQ: 0.20,
+        ge31Gains: Array(ISO_31_BANDS.length).fill(0),
+        xoverHpf: 80,
+        xoverLpf: 3200,
+        limiterThresh: -1.0,
+        limiterRelease: 80,
+        subFreq: 85,
+        subGain: 0,
+        masterDb: 0
+      };
 
-  <!-- Panel Limiter -->
-  <div class="rack-panel" data-panel="Limiter">
-    <div class="panel-header">
-      <strong>BRICKWALL LIMITER</strong>
-      <span id="limiterGrVal">GR: 0.0 dB</span>
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>Ceiling / Threshold (dB)</span>
-        <span id="limiterThreshVal">-1.0 dB</span>
-      </div>
-      <input type="range" id="limiterThreshSlider" min="-24" max="0" step="0.5" value="-1.0">
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>Release Time (ms)</span>
-        <span id="limiterReleaseVal">80 ms</span>
-      </div>
-      <input type="range" id="limiterReleaseSlider" min="15" max="400" step="5" value="80">
-    </div>
-    <div class="led-meter-row" id="limiterLedRow"></div>
-  </div>
+      let audioCtx = null;
+      let mediaSource = null;
+      let bypassGain = null;
+      let dspGain = null;
+      let peqNode = null;
+      let ge31Nodes = [];
+      let hpfNode = null;
+      let lpfNode = null;
+      let subNode = null;
+      let limiterNode = null;
+      let masterNode = null;
 
-  <!-- Panel Subwoofer -->
-  <div class="rack-panel" data-panel="Subwoofer">
-    <div class="panel-header">
-      <strong>SUBWOOFER AUX / BASS PROCESSOR</strong>
-      <span id="subSummary">LPF 85 Hz | +0.0 dB</span>
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>Sub Low-Pass Cutoff (Hz)</span>
-        <span id="subFreqVal">85 Hz</span>
-      </div>
-      <input type="range" id="subFreqSlider" min="40" max="180" step="1" value="85">
-    </div>
-    <div class="ctrl-row">
-      <div class="ctrl-top">
-        <span>Sub Bass Boost / Trim (dB)</span>
-        <span id="subGainVal">+0.0 dB</span>
-      </div>
-      <input type="range" id="subGainSlider" min="-12" max="12" step="0.5" value="0">
-    </div>
-  </div>
-</div>
+      const audioPlayer = document.getElementById('audioPlayer');
+      const pickFileBtn = document.getElementById('pickFileBtn');
+      const audioFileInput = document.getElementById('audioFileInput');
+      const fileNameLabel = document.getElementById('fileNameLabel');
+      const bypassBtn = document.getElementById('bypassBtn');
+      const dspStatusBadge = document.getElementById('dspStatusBadge');
 
-<script>
-(function () {
-  const ISO_31_BANDS = [
-    20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160,
-    200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
-    2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
-  ];
-
-  const state = {
-    mode: 'PEQ',
-    ge31Gains: Array(ISO_31_BANDS.length).fill(0),
-    xoverHpf: 80,
-    xoverLpf: 3200,
-    limiterThresh: -1.0,
-    limiterRelease: 80,
-    subFreq: 85,
-    subGain: 0
-  };
-
-  let audioCtx = null;
-  let sourceNode = null;
-  let ge31Nodes = [];
-  let hpfNode = null;
-  let lpfNode = null;
-  let subFilterNode = null;
-  let subGainNode = null;
-  let limiterNode = null;
-  let masterGainNode = null;
-
-  function formatFreq(hz) {
-    return hz >= 1000 ? `${(hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 1)}k` : `${hz}`;
-  }
-
-  function formatDb(val) {
-    const n = Number(val);
-    return `${n > 0 ? '+' : ''}${n.toFixed(1)} dB`;
-  }
-
-  function ensureAudioGraph() {
-    const mediaEl = document.querySelector('audio, video');
-    if (!mediaEl) return;
-
-    if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-
-    if (!sourceNode) {
-      sourceNode = audioCtx.createMediaElementSource(mediaEl);
-
-      ge31Nodes = ISO_31_BANDS.map((freq, idx) => {
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'peaking';
-        filter.frequency.value = freq;
-        filter.Q.value = 4.3;
-        filter.gain.value = state.ge31Gains[idx];
-        return filter;
-      });
-
-      hpfNode = audioCtx.createBiquadFilter();
-      hpfNode.type = 'highpass';
-      hpfNode.frequency.value = state.xoverHpf;
-      hpfNode.Q.value = 0.707;
-
-      lpfNode = audioCtx.createBiquadFilter();
-      lpfNode.type = 'lowpass';
-      lpfNode.frequency.value = state.xoverLpf;
-      lpfNode.Q.value = 0.707;
-
-      subFilterNode = audioCtx.createBiquadFilter();
-      subFilterNode.type = 'lowshelf';
-      subFilterNode.frequency.value = state.subFreq;
-      subFilterNode.gain.value = state.subGain;
-
-      subGainNode = audioCtx.createGain();
-      subGainNode.gain.value = 1.0;
-
-      limiterNode = audioCtx.createDynamicsCompressor();
-      limiterNode.threshold.value = state.limiterThresh;
-      limiterNode.knee.value = 0.0;
-      limiterNode.ratio.value = 20.0;
-      limiterNode.attack.value = 0.002;
-      limiterNode.release.value = state.limiterRelease / 1000;
-
-      masterGainNode = audioCtx.createGain();
-      masterGainNode.gain.value = 1.0;
-
-      let prev = sourceNode;
-      ge31Nodes.forEach((node) => {
-        prev.connect(node);
-        prev = node;
-      });
-      prev.connect(hpfNode);
-      hpfNode.connect(lpfNode);
-      lpfNode.connect(subFilterNode);
-      subFilterNode.connect(subGainNode);
-      subGainNode.connect(limiterNode);
-      limiterNode.connect(masterGainNode);
-      masterGainNode.connect(audioCtx.destination);
-    }
-
-    applyDspToNodes();
-  }
-
-  function applyDspToNodes() {
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-
-    ge31Nodes.forEach((node, idx) => {
-      node.gain.setTargetAtTime(state.ge31Gains[idx], now, 0.015);
-    });
-    if (hpfNode) hpfNode.frequency.setTargetAtTime(state.xoverHpf, now, 0.015);
-    if (lpfNode) lpfNode.frequency.setTargetAtTime(state.xoverLpf, now, 0.015);
-    if (subFilterNode) {
-      subFilterNode.frequency.setTargetAtTime(state.subFreq, now, 0.015);
-      subFilterNode.gain.setTargetAtTime(state.subGain, now, 0.015);
-    }
-    if (limiterNode) {
-      limiterNode.threshold.setTargetAtTime(state.limiterThresh, now, 0.015);
-      limiterNode.release.setTargetAtTime(state.limiterRelease / 1000, now, 0.015);
-    }
-  }
-
-  function setMode(modeName) {
-    state.mode = modeName;
-    document.querySelectorAll('#dspModeBar .mode-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.mode === modeName);
-    });
-    document.querySelectorAll('.rack-panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.dataset.panel === modeName);
-    });
-  }
-
-  function buildGe31UI() {
-    const container = document.getElementById('ge31Container');
-    if (!container) return;
-    container.innerHTML = '';
-
-    ISO_31_BANDS.forEach((freq, idx) => {
-      const col = document.createElement('div');
-      col.className = 'ge31-band';
-
-      const valEl = document.createElement('div');
-      valEl.className = 'ge31-val';
-      valEl.textContent = '0.0';
-
-      const slider = document.createElement('input');
-      slider.type = 'range';
-      slider.className = 'ge31-slider';
-      slider.min = '-12';
-      slider.max = '12';
-      slider.step = '0.5';
-      slider.value = '0';
-
-      slider.addEventListener('input', () => {
-        const g = parseFloat(slider.value);
-        state.ge31Gains[idx] = g;
-        valEl.textContent = `${g > 0 ? '+' : ''}${g.toFixed(1)}`;
-        ensureAudioGraph();
-      });
-
-      const freqEl = document.createElement('div');
-      freqEl.className = 'ge31-freq';
-      freqEl.textContent = formatFreq(freq);
-
-      col.appendChild(valEl);
-      col.appendChild(slider);
-      col.appendChild(freqEl);
-      container.appendChild(col);
-    });
-
-    const resetBtn = document.getElementById('resetGe31Btn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.ge31Gains.fill(0);
-        container.querySelectorAll('.ge31-slider').forEach((s) => { s.value = '0'; });
-        container.querySelectorAll('.ge31-val').forEach((v) => { v.textContent = '0.0'; });
-        ensureAudioGraph();
-      });
-    }
-  }
-
-  function buildLimiterLeds() {
-    const row = document.getElementById('limiterLedRow');
-    if (!row) return;
-    row.innerHTML = '';
-    for (let i = 0; i < 12; i++) {
-      const seg = document.createElement('div');
-      seg.className = 'led-seg';
-      row.appendChild(seg);
-    }
-
-    setInterval(() => {
-      const segs = row.querySelectorAll('.led-seg');
-      const grValEl = document.getElementById('limiterGrVal');
-      if (!segs.length) return;
-
-      let grDb = 0;
-      if (limiterNode && typeof limiterNode.reduction === 'number') {
-        grDb = Math.abs(limiterNode.reduction);
+      function formatFreq(hz) {
+        return hz >= 1000 ? `${(hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 1)}k` : `${hz}`;
       }
-      if (grValEl) grValEl.textContent = `GR: -${grDb.toFixed(1)} dB`;
 
-      const activeCount = Math.min(segs.length, Math.round((grDb / 12) * segs.length));
-      segs.forEach((seg, i) => {
-        seg.className = 'led-seg';
-        if (i < activeCount) {
-          if (i < 7) seg.classList.add('on-green');
-          else if (i < 10) seg.classList.add('on-amber');
-          else seg.classList.add('on-red');
+      function formatDb(val) {
+        const n = Number(val);
+        return `${n > 0 ? '+' : ''}${n.toFixed(1)} dB`;
+      }
+
+      function dbToLinear(db) {
+        return Math.pow(10, db / 20);
+      }
+
+      function ensureAudioGraph() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
         }
-      });
-    }, 90);
-  }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!mediaSource && audioPlayer) {
+          try {
+            mediaSource = audioCtx.createMediaElementSource(audioPlayer);
 
-  function bindControls() {
-    document.querySelectorAll('#dspModeBar .mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setMode(btn.dataset.mode));
-    });
+            bypassGain = audioCtx.createGain();
+            dspGain = audioCtx.createGain();
 
-    const hpfSlider = document.getElementById('xoverHpfSlider');
-    const lpfSlider = document.getElementById('xoverLpfSlider');
-    const hpfVal = document.getElementById('xoverHpfVal');
-    const lpfVal = document.getElementById('xoverLpfVal');
-    const xoverSummary = document.getElementById('xoverSummary');
+            peqNode = audioCtx.createBiquadFilter();
+            peqNode.type = 'peaking';
+            peqNode.frequency.value = state.peqFreq;
+            peqNode.gain.value = state.peqGain;
+            peqNode.Q.value = state.peqQ;
 
-    function syncXover() {
-      state.xoverHpf = parseInt(hpfSlider.value, 10);
-      state.xoverLpf = parseInt(lpfSlider.value, 10);
-      hpfVal.textContent = `${state.xoverHpf} Hz`;
-      lpfVal.textContent = `${state.xoverLpf} Hz`;
-      xoverSummary.textContent = `HPF ${state.xoverHpf} Hz | LPF ${state.xoverLpf} Hz`;
-      ensureAudioGraph();
-    }
-    if (hpfSlider && lpfSlider) {
-      hpfSlider.addEventListener('input', syncXover);
-      lpfSlider.addEventListener('input', syncXover);
-    }
+            ge31Nodes = ISO_31_BANDS.map((freq, idx) => {
+              const f = audioCtx.createBiquadFilter();
+              f.type = 'peaking';
+              f.frequency.value = freq;
+              f.Q.value = 4.3;
+              f.gain.value = state.ge31Gains[idx];
+              return f;
+            });
 
-    const limThreshSlider = document.getElementById('limiterThreshSlider');
-    const limReleaseSlider = document.getElementById('limiterReleaseSlider');
-    const limThreshVal = document.getElementById('limiterThreshVal');
-    const limReleaseVal = document.getElementById('limiterReleaseVal');
+            hpfNode = audioCtx.createBiquadFilter();
+            hpfNode.type = 'highpass';
+            hpfNode.frequency.value = state.xoverHpf;
+            hpfNode.Q.value = 0.707;
 
-    function syncLimiter() {
-      state.limiterThresh = parseFloat(limThreshSlider.value);
-      state.limiterRelease = parseInt(limReleaseSlider.value, 10);
-      limThreshVal.textContent = formatDb(state.limiterThresh);
-      limReleaseVal.textContent = `${state.limiterRelease} ms`;
-      ensureAudioGraph();
-    }
-    if (limThreshSlider && limReleaseSlider) {
-      limThreshSlider.addEventListener('input', syncLimiter);
-      limReleaseSlider.addEventListener('input', syncLimiter);
-    }
+            lpfNode = audioCtx.createBiquadFilter();
+            lpfNode.type = 'lowpass';
+            lpfNode.frequency.value = state.xoverLpf;
+            lpfNode.Q.value = 0.707;
 
-    const subFreqSlider = document.getElementById('subFreqSlider');
-    const subGainSlider = document.getElementById('subGainSlider');
-    const subFreqVal = document.getElementById('subFreqVal');
-    const subGainVal = document.getElementById('subGainVal');
-    const subSummary = document.getElementById('subSummary');
+            subNode = audioCtx.createBiquadFilter();
+            subNode.type = 'lowshelf';
+            subNode.frequency.value = state.subFreq;
+            subNode.gain.value = state.subGain;
 
-    function syncSub() {
-      state.subFreq = parseInt(subFreqSlider.value, 10);
-      state.subGain = parseFloat(subGainSlider.value);
-      subFreqVal.textContent = `${state.subFreq} Hz`;
-      subGainVal.textContent = formatDb(state.subGain);
-      subSummary.textContent = `LPF ${state.subFreq} Hz | ${formatDb(state.subGain)}`;
-      ensureAudioGraph();
-    }
-    if (subFreqSlider && subGainSlider) {
-      subFreqSlider.addEventListener('input', syncSub);
-      subGainSlider.addEventListener('input', syncSub);
-    }
+            limiterNode = audioCtx.createDynamicsCompressor();
+            limiterNode.threshold.value = state.limiterThresh;
+            limiterNode.knee.value = 0;
+            limiterNode.ratio.value = 20;
+            limiterNode.attack.value = 0.002;
+            limiterNode.release.value = state.limiterRelease / 1000;
 
-    document.addEventListener('pointerdown', () => {
-      ensureAudioGraph();
-    }, { once: false });
-  }
+            masterNode = audioCtx.createGain();
+            masterNode.gain.value = dbToLinear(state.masterDb);
 
-  buildGe31UI();
-  buildLimiterLeds();
-  bindControls();
-  setMode('PEQ');
-})();
-</script>
+            // Jalur Bypass langsung
+            mediaSource.connect(bypassGain);
+            bypassGain.connect(masterNode);
+
+            // Jalur DSP aktif
+            let prev = mediaSource;
+            prev.connect(peqNode);
+            prev = peqNode;
+
+            ge31Nodes.forEach((node) => {
+              prev.connect(node);
+              prev = node;
+            });
+
+            prev.connect(hpfNode);
+            hpfNode.connect(lpfNode);
+            lpfNode.connect(subNode);
+            subNode.connect(limiterNode);
+            limiterNode.connect(dspGain);
+            dspGain.connect(masterNode);
+
+            masterNode.connect(audioCtx.destination);
+          } catch (_) {
+            // Abaikan jika media element belum siap
+          }
+        }
+        applyDspParams();
+      }
+
+      function applyDspParams() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (bypassGain && dspGain) {
+          bypassGain.gain.setTargetAtTime(state.bypass ? 1 : 0, now, 0.015);
+          dspGain.gain.setTargetAtTime(state.bypass ? 0 : 1, now, 0.015);
+        }
+        if (peqNode) {
+          peqNode.frequency.setTargetAtTime(state.peqFreq, now, 0.015);
+          peqNode.gain.setTargetAtTime(state.peqGain, now, 0.015);
+          peqNode.Q.setTargetAtTime(state.peqQ, now, 0.015);
+        }
+        ge31Nodes.forEach((node, i) => {
+          node.gain.setTargetAtTime(state.ge31Gains[i], now, 0.015);
+        });
+        if (hpfNode) hpfNode.frequency.setTargetAtTime(state.xoverHpf, now, 0.015);
+        if (lpfNode) lpfNode.frequency.setTargetAtTime(state.xoverLpf, now, 0.015);
+        if (subNode) {
+          subNode.frequency.setTargetAtTime(state.subFreq, now, 0.015);
+          subNode.gain.setTargetAtTime(state.subGain, now, 0.015);
+        }
+        if (limiterNode) {
+          limiterNode.threshold.setTargetAtTime(state.limiterThresh, now, 0.015);
+          limiterNode.release.setTargetAtTime(state.limiterRelease / 1000, now, 0.015);
+        }
+        if (masterNode) {
+          masterNode.gain.setTargetAtTime(dbToLinear(state.masterDb), now, 0.015);
+        }
+      }
+
+      function drawPeqCurve() {
+        const canvas = document.getElementById('peqCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const midY = h / 2;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#070b10';
+        ctx.fillRect(0, 0, w, h);
+
+        // Garis tengah 0 dB
+        ctx.strokeStyle = '#1d2b3c';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        // Kurva respon PEQ sederhana
+        ctx.strokeStyle = '#2ce094';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+
+        for (let x = 0; x <= w; x += 3) {
+          const norm = x / w;
+          const freq = 20 * Math.pow(1000, norm);
+          const logDist = Math.log2(freq / Math.max(20, state.peqFreq));
+          const bandwidthFactor = Math.max(0.1, state.peqQ);
+          const bell = Math.exp(-0.5 * Math.pow((logDist * bandwidthFactor * 2.2), 2));
+          const dbOffset = state.peqGain * bell;
+          const y = midY - (dbOffset / 15) * (h * 0.42);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function setMode(modeName) {
+        state.mode = modeName;
+        document.querySelectorAll('#modeBar .mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === modeName);
+        });
+        document.querySelectorAll('.mode-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.panel === modeName);
+        });
+        if (modeName === 'PEQ') drawPeqCurve();
+      }
+
+      function buildGe31UI() {
+        const container = document.getElementById('ge31Container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        ISO_31_BANDS.forEach((freq, idx) => {
+          const col = document.createElement('div');
+          col.className = 'ge31-band';
+
+          const valEl = document.createElement('div');
+          valEl.className = 'ge31-val';
+          valEl.textContent = '0.0';
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.className = 'ge31-slider';
+          slider.min = '-12';
+          slider.max = '12';
+          slider.step = '0.5';
+          slider.value = '0';
+
+          slider.addEventListener('input', () => {
+            const g = parseFloat(slider.value);
+            state.ge31Gains[idx] = g;
+            valEl.textContent = `${g > 0 ? '+' : ''}${g.toFixed(1)}`;
+            ensureAudioGraph();
+          });
+
+          const freqEl = document.createElement('div');
+          freqEl.className = 'ge31-freq';
+          freqEl.textContent = formatFreq(freq);
+
+          col.appendChild(valEl);
+          col.appendChild(slider);
+          col.appendChild(freqEl);
+          container.appendChild(col);
+        });
+
+        const resetBtn = document.getElementById('resetGe31Btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            state.ge31Gains.fill(0);
+            container.querySelectorAll('.ge31-slider').forEach((s) => { s.value = '0'; });
+            container.querySelectorAll('.ge31-val').forEach((v) => { v.textContent = '0.0'; });
+            ensureAudioGraph();
+          });
+        }
+      }
+
+      function buildLimiterLeds() {
+        const row = document.getElementById('limiterLedRow');
+        if (!row) return;
+        row.innerHTML = '';
+        for (let i = 0; i < 12; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'led-seg';
+          row.appendChild(seg);
+        }
+
+        setInterval(() => {
+          const segs = row.querySelectorAll('.led-seg');
+          const grEl = document.getElementById('limiterGrVal');
+          if (!segs.length) return;
+
+          let gr = 0;
+          if (limiterNode && typeof limiterNode.reduction === 'number') {
+            gr = Math.abs(limiterNode.reduction);
+          }
+          if (grEl) grEl.textContent = `GR: -${gr.toFixed(1)} dB`;
+
+          const activeCount = Math.min(segs.length, Math.round((gr / 12) * segs.length));
+          segs.forEach((seg, i) => {
+            seg.className = 'led-seg';
+            if (i < activeCount) {
+              if (i < 7) seg.classList.add('on-green');
+              else if (i < 10) seg.classList.add('on-amber');
+              else seg.classList.add('on-red');
+            }
+          });
+        }, 90);
+      }
+
+      function bindAll() {
+        pickFileBtn.addEventListener('click', () => audioFileInput.click());
+        audioFileInput.addEventListener('change', () => {
+          const file = audioFileInput.files && audioFileInput.files[0];
+          if (!file) return;
+          fileNameLabel.textContent = file.name;
+          const url = URL.createObjectURL(file);
+          audioPlayer.src = url;
+          ensureAudioGraph();
+          audioPlayer.play().catch(() => {});
+        });
+
+        bypassBtn.addEventListener('click', () => {
+          state.bypass = !state.bypass;
+          bypassBtn.textContent = state.bypass ? 'Bypass: ON' : 'Bypass: OFF';
+          bypassBtn.classList.toggle('active', state.bypass);
+          dspStatusBadge.textContent = state.bypass ? 'DSP BYPASS' : 'DSP ACTIVE';
+          dspStatusBadge.classList.toggle('bypassed', state.bypass);
+          ensureAudioGraph();
+        });
+
+        document.querySelectorAll('#modeBar .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        });
+
+        // PEQ
+        const peqGainSlider = document.getElementById('peqGainSlider');
+        const peqFreqSlider = document.getElementById('peqFreqSlider');
+        const peqQSlider = document.getElementById('peqQSlider');
+        const peqGainVal = document.getElementById('peqGainVal');
+        const peqFreqVal = document.getElementById('peqFreqVal');
+        const peqQVal = document.getElementById('peqQVal');
+        const peqSummary = document.getElementById('peqSummary');
+
+        function syncPeq() {
+          state.peqGain = parseFloat(peqGainSlider.value);
+          state.peqFreq = parseInt(peqFreqSlider.value, 10);
+          state.peqQ = parseFloat(peqQSlider.value);
+          peqGainVal.textContent = formatDb(state.peqGain);
+          peqFreqVal.textContent = `${state.peqFreq} Hz`;
+          peqQVal.textContent = state.peqQ.toFixed(2);
+          peqSummary.textContent = `${state.peqFreq} Hz | ${formatDb(state.peqGain)} | Q ${state.peqQ.toFixed(2)}`;
+          drawPeqCurve();
+          ensureAudioGraph();
+        }
+        peqGainSlider.addEventListener('input', syncPeq);
+        peqFreqSlider.addEventListener('input', syncPeq);
+        peqQSlider.addEventListener('input', syncPeq);
+
+        // X-Over
+        const xoverHpfSlider = document.getElementById('xoverHpfSlider');
+        const xoverLpfSlider = document.getElementById('xoverLpfSlider');
+        const xoverHpfVal = document.getElementById('xoverHpfVal');
+        const xoverLpfVal = document.getElementById('xoverLpfVal');
+        const xoverSummary = document.getElementById('xoverSummary');
+
+        function syncXover() {
+          state.xoverHpf = parseInt(xoverHpfSlider.value, 10);
+          state.xoverLpf = parseInt(xoverLpfSlider.value, 10);
+          xoverHpfVal.textContent = `${state.xoverHpf} Hz`;
+          xoverLpfVal.textContent = `${state.xoverLpf} Hz`;
+          xoverSummary.textContent = `HPF ${state.xoverHpf} Hz | LPF ${state.xoverLpf} Hz`;
+          ensureAudioGraph();
+        }
+        xoverHpfSlider.addEventListener('input', syncXover);
+        xoverLpfSlider.addEventListener('input', syncXover);
+
+        // Limiter
+        const limiterThreshSlider = document.getElementById('limiterThreshSlider');
+        const limiterReleaseSlider = document.getElementById('limiterReleaseSlider');
+        const limiterThreshVal = document.getElementById('limiterThreshVal');
+        const limiterReleaseVal = document.getElementById('limiterReleaseVal');
+
+        function syncLimiter() {
+          state.limiterThresh = parseFloat(limiterThreshSlider.value);
+          state.limiterRelease = parseInt(limiterReleaseSlider.value, 10);
+          limiterThreshVal.textContent = formatDb(state.limiterThresh);
+          limiterReleaseVal.textContent = `${state.limiterRelease} ms`;
+          ensureAudioGraph();
+        }
+        limiterThreshSlider.addEventListener('input', syncLimiter);
+        limiterReleaseSlider.addEventListener('input', syncLimiter);
+
+        // Subwoofer
+        const subFreqSlider = document.getElementById('subFreqSlider');
+        const subGainSlider = document.getElementById('subGainSlider');
+        const subFreqVal = document.getElementById('subFreqVal');
+        const subGainVal = document.getElementById('subGainVal');
+        const subSummary = document.getElementById('subSummary');
+
+        function syncSub() {
+          state.subFreq = parseInt(subFreqSlider.value, 10);
+          state.subGain = parseFloat(subGainSlider.value);
+          subFreqVal.textContent = `${state.subFreq} Hz`;
+          subGainVal.textContent = formatDb(state.subGain);
+          subSummary.textContent = `LPF ${state.subFreq} Hz | ${formatDb(state.subGain)}`;
+          ensureAudioGraph();
+        }
+        subFreqSlider.addEventListener('input', syncSub);
+        subGainSlider.addEventListener('input', syncSub);
+
+        // Master L-R
+        const masterGainSlider = document.getElementById('masterGainSlider');
+        const masterGainVal = document.getElementById('masterGainVal');
+
+        masterGainSlider.addEventListener('input', () => {
+          state.masterDb = parseFloat(masterGainSlider.value);
+          masterGainVal.textContent = formatDb(state.masterDb);
+          ensureAudioGraph();
+        });
+
+        audioPlayer.addEventListener('play', () => ensureAudioGraph());
+        document.addEventListener('pointerdown', () => ensureAudioGraph(), { passive: true });
+      }
+
+      buildGe31UI();
+      buildLimiterLeds();
+      bindAll();
+      drawPeqCurve();
+      setMode('PEQ');
+    })();
+  </script>
+</body>
+</html>
