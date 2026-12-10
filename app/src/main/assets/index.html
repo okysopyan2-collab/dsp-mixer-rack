@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MIXDAS pro 202 V1.3</title>
+  <title>OLIVIA DLMS RACK V1.3</title>
   <style>
     :root {
       --bg-main: #060a10;
@@ -517,7 +517,7 @@
     <!-- Header -->
     <div class="card top-header">
       <div class="brand-group">
-        <span class="brand-title">MIXDAS pro 202</span>
+        <span class="brand-title">OLIVIA DLMS RACK</span>
         <span class="ver-pill">V1.3</span>
       </div>
       <div class="conn-pill" id="connPill">
@@ -969,11 +969,9 @@
 
             masterGain = ctx.createGain();
 
-            // Jalur Dry / Bypass
             sumInput.connect(dryGain);
             dryGain.connect(analyserNode);
 
-            // Jalur DSP Wet
             let chain = sumInput;
             chain.connect(peqNode);
             chain = peqNode;
@@ -993,9 +991,7 @@
 
             analyserNode.connect(masterGain);
             masterGain.connect(ctx.destination);
-          } catch (_) {
-            // Abaikan jika sumber media belum siap
-          }
+          } catch (_) {}
         }
         syncAudioNodes();
       }
@@ -1045,11 +1041,9 @@
       function computeResponseDb(freq) {
         let totalDb = 0;
 
-        // PEQ bell
         const dOctPeq = Math.log2(freq / Math.max(20, state.peqFreq));
         totalDb += state.peqGain * Math.exp(-0.5 * Math.pow(dOctPeq * state.peqQ * 2.2, 2));
 
-        // 31-Band sum
         for (let i = 0; i < BANDS_31.length; i++) {
           const g = state.ge31[i];
           if (g !== 0) {
@@ -1058,19 +1052,16 @@
           }
         }
 
-        // High shelf
         if (state.hscGain !== 0) {
           const s = 1 / (1 + Math.exp(-3.5 * Math.log2(freq / Math.max(100, state.hscFreq))));
           totalDb += state.hscGain * s;
         }
 
-        // Sub lowshelf
         if (state.subGain !== 0) {
           const subMask = 1 / (1 + Math.exp(4.0 * Math.log2(freq / Math.max(20, state.subFreq))));
           totalDb += state.subGain * subMask;
         }
 
-        // HPF / LPF rolloff visual
         if (freq < state.xoverHpf) {
           totalDb -= Math.min(12, Math.log2(state.xoverHpf / Math.max(1, freq)) * 6);
         }
@@ -1097,7 +1088,6 @@
         g.fillStyle = '#060a10';
         g.fillRect(0, 0, w, h);
 
-        // Grid dB (+12, +6, 0, -6, -12)
         const dbTicks = [12, 6, 0, -6, -12];
         g.font = '10px system-ui, sans-serif';
         g.textAlign = 'right';
@@ -1117,7 +1107,6 @@
           g.fillText(`${db > 0 ? '+' : ''}${db}dB`, padLeft - 5, y);
         });
 
-        // Grid Frekuensi (20Hz .. 20kHz)
         const freqTicks = [20, 100, 500, 2000, 10000, 20000];
         g.textAlign = 'center';
         g.textBaseline = 'top';
@@ -1136,7 +1125,6 @@
           g.fillText(fmtHzLabel(hz), x, padTop + plotH + 5);
         });
 
-        // RTA Spectrum bar/area
         if (showRta) {
           const bars = 44;
           const barW = plotW / bars;
@@ -1161,7 +1149,6 @@
           }
         }
 
-        // Kurva Respon EQ / Filter
         if (showCurve) {
           g.strokeStyle = '#2ee69b';
           g.lineWidth = 2;
@@ -1331,7 +1318,6 @@
           });
         });
 
-        // PEQ controls
         const peqG = bindStripSlider('peqGainInput', 'peqGainThumb', 'peqGainText', fmtDb, (v) => {
           state.peqGain = parseFloat(v);
           updateReadoutHeader();
@@ -1353,7 +1339,6 @@
           ensureAudio();
         });
 
-        // HSC controls
         const hscF = bindStripSlider('hscFreqInput', 'hscFreqThumb', 'hscFreqText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
           state.hscFreq = parseInt(v, 10);
           updateReadoutHeader();
@@ -1368,7 +1353,6 @@
           ensureAudio();
         });
 
-        // X-Over controls
         const xoH = bindStripSlider('xoverHpfInput', 'xoverHpfThumb', 'xoverHpfText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
           state.xoverHpf = parseInt(v, 10);
           updateReadoutHeader();
@@ -1385,7 +1369,6 @@
           ensureAudio();
         });
 
-        // R-Limit controls
         const limT = bindStripSlider('limitThreshInput', 'limitThreshThumb', 'limitThreshText', fmtDb, (v) => {
           state.limitThresh = parseFloat(v);
           updateReadoutHeader();
@@ -1402,7 +1385,6 @@
           ensureAudio();
         });
 
-        // Subwoofer controls
         const subF = bindStripSlider('subFreqInput', 'subFreqThumb', 'subFreqText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
           state.subFreq = parseInt(v, 10);
           updateReadoutHeader();
@@ -1417,12 +1399,10 @@
           ensureAudio();
         });
 
-        // Master L-R
         const masterCtrl = bindStripSlider('masterInput', 'masterThumb', 'masterText', fmtDb, (v) => {
           state.masterDb = parseFloat(v);
         });
 
-        // Presets
         document.querySelectorAll('[data-preset]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const p = btn.dataset.preset;
@@ -1452,7 +1432,6 @@
           });
         });
 
-        // Bottom nav
         document.querySelectorAll('#bottomNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const target = btn.dataset.nav;
