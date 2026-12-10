@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rack DSP Console</title>
+  <title>MIXDAS pro 202 V1.3</title>
   <style>
     :root {
-      --bg-main: #090e14;
-      --bg-card: #101722;
-      --bg-row: #16202e;
-      --border: #243347;
-      --text-main: #e8f1fb;
-      --text-muted: #93a7be;
-      --accent: #18b976;
-      --accent-bright: #2ce094;
-      --accent-dark: #07140f;
-      --warn: #f5b727;
+      --bg-main: #060a10;
+      --bg-card: #0e1520;
+      --bg-row: #141e2e;
+      --border: #23334a;
+      --text-main: #eef5fc;
+      --text-muted: #8fa5be;
+      --accent: #16c47f;
+      --accent-bright: #2ee69b;
+      --accent-dark: #05120c;
+      --cyan: #18c8d8;
+      --warn: #f5b82e;
       --danger: #ef4444;
     }
 
@@ -26,92 +27,120 @@
 
     html, body {
       margin: 0;
-      padding: 12px;
+      padding: 10px 10px 76px;
       background: var(--bg-main);
       color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
 
-    .rack-wrap {
+    .console-wrap {
       max-width: 680px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-bottom: 24px;
+      gap: 8px;
     }
 
-    .rack-card {
+    .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 10px;
     }
 
-    .top-bar {
+    .top-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    .rack-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: var(--text-main);
-    }
-
-    .status-badge {
-      background: rgba(24, 185, 118, 0.16);
-      color: var(--accent-bright);
-      border: 1px solid rgba(24, 185, 118, 0.45);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .status-badge.bypassed {
-      background: rgba(245, 183, 39, 0.16);
-      color: var(--warn);
-      border-color: rgba(245, 183, 39, 0.45);
-    }
-
-    .file-row {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
-    .file-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
 
-    .pick-btn, .bypass-btn, .mini-btn {
+    .ver-pill {
+      background: #1a283d;
+      color: #8fd3ff;
+      border: 1px solid #2b4263;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(22, 196, 127, 0.14);
+      border: 1px solid rgba(22, 196, 127, 0.4);
+      color: var(--accent-bright);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+    }
+
+    .conn-pill.off {
+      background: rgba(245, 184, 46, 0.15);
+      border-color: rgba(245, 184, 46, 0.45);
+      color: var(--warn);
+    }
+
+    .conn-pill.off .conn-dot {
+      background: var(--warn);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-sm {
       background: var(--bg-row);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .bypass-btn.active {
+    .btn-sm.active-green {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .btn-sm.active-amber {
       background: var(--warn);
-      color: #161003;
+      color: #181102;
       border-color: var(--warn);
     }
 
-    .file-name {
+    .track-name {
       flex: 1;
       min-width: 0;
       font-size: 12px;
@@ -123,36 +152,216 @@
 
     audio {
       width: 100%;
-      height: 38px;
-      border-radius: 10px;
+      height: 36px;
       display: block;
     }
 
-    .mode-bar {
+    .util-strip {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+
+    .link-tag {
+      background: var(--bg-row);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #c8dcf0;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .mode-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
     }
 
     .mode-btn {
-      flex: 1;
-      min-width: 68px;
       background: var(--bg-row);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
       white-space: nowrap;
     }
 
     .mode-btn.active {
-      background: var(--accent);
-      color: var(--accent-dark);
+      background: linear-gradient(180deg, #1fd68b 0%, #119f66 100%);
+      color: #04110b;
+      border-color: #2ee69b;
+    }
+
+    .sub-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .sub-btn {
+      flex: 1;
+      background: #101927;
+      color: var(--text-muted);
+      border: 1px solid #223249;
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      background: #1b2c44;
+      color: var(--accent-bright);
       border-color: var(--accent);
+    }
+
+    .power-btn {
+      background: linear-gradient(180deg, #22dc90 0%, #129b62 100%);
+      color: #04110b;
+      border: 1px solid #4df2ae;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .power-btn.off {
+      background: #232d3b;
+      color: var(--text-muted);
+      border-color: #36465c;
+    }
+
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .graph-header strong {
+      letter-spacing: 0.4px;
+    }
+
+    .graph-readout {
+      color: var(--accent-bright);
+      font-weight: 700;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .graph-frame {
+      position: relative;
+      background: #060a10;
+      border: 1px solid #1e2d42;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas#dspGraphCanvas {
+      display: block;
+      width: 100%;
+      height: 175px;
+    }
+
+    .fader-box {
+      background: var(--bg-row);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .fader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .fader-label {
+      font-weight: 700;
+      color: #dce8f5;
+    }
+
+    .fader-val-box {
+      background: #0b111a;
+      border: 1px solid #2b3e59;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .strip-fader-wrap {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .strip-rail {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d3554 0%, #18b976 50%, #26c6da 100%);
+      pointer-events: none;
+    }
+
+    .strip-thumb {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 22px;
+      border-radius: 3px;
+      background: #ffffff;
+      border: 1px solid #0b111a;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.75);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .strip-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .fader-action-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
     }
 
     .mode-panel {
@@ -163,87 +372,19 @@
       display: block;
     }
 
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .panel-head strong {
-      color: var(--text-main);
-      letter-spacing: 0.5px;
-    }
-
-    .panel-readout {
-      color: var(--accent-bright);
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-
-    .curve-box {
-      background: #070b10;
-      border: 1px solid #1d2939;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    canvas#peqCanvas {
-      display: block;
-      width: 100%;
-      height: 150px;
-    }
-
-    .ctrl-row {
-      background: var(--bg-row);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-
-    .ctrl-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .ctrl-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-
-    .ctrl-val {
-      color: var(--accent-bright);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
     .ge31-scroll {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       padding: 8px 4px 10px;
     }
 
-    .ge31-band {
+    .ge31-col {
       min-width: 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .ge31-val {
@@ -258,212 +399,413 @@
       appearance: slider-vertical;
       -webkit-appearance: slider-vertical;
       width: 24px;
-      height: 125px;
+      height: 120px;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .ge31-freq {
+    .ge31-hz {
       font-size: 10px;
       color: var(--text-muted);
     }
 
-    .led-meter-row {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 4px;
-      margin-top: 8px;
+    .master-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
     }
 
-    .led-seg {
-      height: 8px;
-      border-radius: 2px;
-      background: #1d2939;
-    }
-
-    .led-seg.on-green { background: var(--accent); }
-    .led-seg.on-amber { background: var(--warn); }
-    .led-seg.on-red { background: var(--danger); }
-
-    .master-bar {
+    .master-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .master-label {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+    .master-title {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      min-width: 62px;
     }
 
-    .master-slider-wrap {
+    .master-meter-wrap {
+      position: relative;
       flex: 1;
-      min-width: 90px;
+      height: 28px;
+      display: flex;
+      align-items: center;
     }
 
-    .master-val {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-bright);
-      min-width: 64px;
-      text-align: right;
+    .master-led-rail {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(90deg,
+        #18b976 0%,
+        #2ee69b 52%,
+        #f5b82e 78%,
+        #ef4444 100%
+      );
+      border: 1px solid #26364d;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .master-db-badge {
+      background: #2b1218;
+      border: 1px solid #7f2435;
+      color: #ff7b8e;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #0a1019;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: #101927;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #1c395e 0%, #12243c 100%);
+      color: #ffffff;
+      border-color: #3668a6;
+    }
+
+    .extra-view {
+      display: none;
+    }
+
+    .extra-view.active {
+      display: block;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="rack-wrap">
-    <!-- Header Rack -->
-    <div class="rack-card top-bar">
-      <div class="rack-title">RACK DSP CONSOLE</div>
-      <div class="status-badge" id="dspStatusBadge">DSP ACTIVE</div>
-    </div>
-
-    <!-- Pemutar Audio -->
-    <div class="rack-card">
-      <div class="file-row">
-        <span class="file-label">Pilih File Audio:</span>
-        <button type="button" class="pick-btn" id="pickFileBtn">Pilih File</button>
-        <span class="file-name" id="fileNameLabel">Belum ada file dipilih</span>
-        <button type="button" class="bypass-btn" id="bypassBtn">Bypass: OFF</button>
-        <input type="file" id="audioFileInput" accept="audio/*,video/*" style="display:none;" />
+  <div class="console-wrap">
+    <!-- Header -->
+    <div class="card top-header">
+      <div class="brand-group">
+        <span class="brand-title">MIXDAS pro 202</span>
+        <span class="ver-pill">V1.3</span>
       </div>
-      <audio id="audioPlayer" controls preload="metadata"></audio>
-    </div>
-
-    <!-- Baris Tombol Mode -->
-    <div class="rack-card">
-      <div class="mode-bar" id="modeBar">
-        <button type="button" class="mode-btn active" data-mode="PEQ">PEQ</button>
-        <button type="button" class="mode-btn" data-mode="31-Band">31-Band</button>
-        <button type="button" class="mode-btn" data-mode="X-Over">X-Over</button>
-        <button type="button" class="mode-btn" data-mode="Limiter">Limiter</button>
-        <button type="button" class="mode-btn" data-mode="Subwoofer">Subwoofer</button>
+      <div class="conn-pill" id="connPill">
+        <span class="conn-dot"></span>
+        <span id="connText">Koneksi DSP</span>
       </div>
     </div>
 
-    <!-- MODE 1: PEQ -->
-    <div class="rack-card mode-panel active" data-panel="PEQ">
-      <div class="panel-head">
-        <strong>MODE: PEQ</strong>
-        <span class="panel-readout" id="peqSummary">1005 Hz | -2.5 dB | Q 0.20</span>
+    <!-- Pemutar Media -->
+    <div class="card">
+      <div class="player-top">
+        <button type="button" class="btn-sm" id="pickFileBtn">Pilih File</button>
+        <span class="track-name" id="trackName">Belum ada file dipilih</span>
+        <button type="button" class="btn-sm" id="bypassBtn">Bypass: OFF</button>
+        <input type="file" id="mediaInput" accept="audio/*,video/*" style="display:none;" />
       </div>
-      <div class="curve-box">
-        <canvas id="peqCanvas" width="600" height="150"></canvas>
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Gain</span>
-          <span class="ctrl-val" id="peqGainVal">-2.5 dB</span>
+      <audio id="audioEl" controls preload="metadata"></audio>
+    </div>
+
+    <!-- Baris Utilitas Stereo Link & Pink Noise -->
+    <div class="card util-strip">
+      <div class="link-tag">STEREO L - R LINKED</div>
+      <button type="button" class="btn-sm" id="pinkNoiseBtn">Pink Noise: OFF</button>
+    </div>
+
+    <!-- Tab DSP Utama -->
+    <div class="extra-view active" id="viewDSP">
+      <!-- Baris Mode & Sub-tab -->
+      <div class="card">
+        <div class="mode-strip" id="mainModeStrip">
+          <button type="button" class="mode-btn" data-mode="31-Band">31-Band</button>
+          <button type="button" class="mode-btn active" data-mode="PEQ">PEQ</button>
+          <button type="button" class="mode-btn" data-mode="HSC">HSC</button>
+          <button type="button" class="mode-btn" data-mode="X-Over">X-Over</button>
+          <button type="button" class="mode-btn" data-mode="R-Limit">R-Limit</button>
+          <button type="button" class="mode-btn" data-mode="Subwoofer">Subwoofer</button>
         </div>
-        <input type="range" id="peqGainSlider" min="-15" max="15" step="0.5" value="-2.5" />
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Frequency</span>
-          <span class="ctrl-val" id="peqFreqVal">1005 Hz</span>
+        <div class="sub-strip">
+          <div class="sub-tabs" id="subViewStrip">
+            <button type="button" class="sub-btn active" data-overlay="BOTH">RTA + CURVE</button>
+            <button type="button" class="sub-btn" data-overlay="RTA">RTA</button>
+            <button type="button" class="sub-btn" data-overlay="CURVE">CURVE</button>
+          </div>
+          <button type="button" class="power-btn" id="dspPowerBtn">ON</button>
         </div>
-        <input type="range" id="peqFreqSlider" min="20" max="18000" step="1" value="1005" />
       </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Q-Factor (Bandwidth)</span>
-          <span class="ctrl-val" id="peqQVal">0.20</span>
+
+      <!-- Grafik Utama (+12dB..-12dB & 20Hz..20kHz) -->
+      <div class="card">
+        <div class="graph-header">
+          <strong id="graphTitle">PEQ CURVE</strong>
+          <span class="graph-readout" id="graphReadout">1005 Hz | -2.5 dB | Q 0.20</span>
         </div>
-        <input type="range" id="peqQSlider" min="0.1" max="10" step="0.05" value="0.20" />
+        <div class="graph-frame">
+          <canvas id="dspGraphCanvas" width="620" height="175"></canvas>
+        </div>
+      </div>
+
+      <!-- Panel PEQ -->
+      <div class="card mode-panel active" data-panel="PEQ">
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Gain</span>
+            <span class="fader-val-box" id="peqGainText">-2.5 dB</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="peqGainThumb"></div>
+            <input type="range" class="strip-input" id="peqGainInput" min="-12" max="12" step="0.5" value="-2.5" />
+          </div>
+        </div>
+
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Frequency</span>
+            <span class="fader-val-box" id="peqFreqText">1005 Hz</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="peqFreqThumb"></div>
+            <input type="range" class="strip-input" id="peqFreqInput" min="20" max="20000" step="1" value="1005" />
+          </div>
+        </div>
+
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Q-Factor (Bandwidth)</span>
+            <span class="fader-val-box" id="peqQText">0.20</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="peqQThumb"></div>
+            <input type="range" class="strip-input" id="peqQInput" min="0.1" max="10" step="0.05" value="0.20" />
+          </div>
+          <div class="fader-action-row">
+            <button type="button" class="btn-sm" id="peqFlatBtn">Flat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 31-Band -->
+      <div class="card mode-panel" data-panel="31-Band">
+        <div class="graph-header">
+          <strong>31-BAND GRAPHIC EQ</strong>
+          <button type="button" class="btn-sm" id="ge31FlatBtn">Flat</button>
+        </div>
+        <div class="ge31-scroll" id="ge31Grid"></div>
+      </div>
+
+      <!-- Panel HSC (High Shelf / High Cut) -->
+      <div class="card mode-panel" data-panel="HSC">
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">High Shelf Frequency</span>
+            <span class="fader-val-box" id="hscFreqText">8000 Hz</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="hscFreqThumb"></div>
+            <input type="range" class="strip-input" id="hscFreqInput" min="1000" max="18000" step="50" value="8000" />
+          </div>
+        </div>
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">High Shelf Gain</span>
+            <span class="fader-val-box" id="hscGainText">+0.0 dB</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="hscGainThumb"></div>
+            <input type="range" class="strip-input" id="hscGainInput" min="-12" max="12" step="0.5" value="0" />
+          </div>
+          <div class="fader-action-row">
+            <button type="button" class="btn-sm" id="hscFlatBtn">Flat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel X-Over -->
+      <div class="card mode-panel" data-panel="X-Over">
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Low Cut / HPF</span>
+            <span class="fader-val-box" id="xoverHpfText">80 Hz</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="xoverHpfThumb"></div>
+            <input type="range" class="strip-input" id="xoverHpfInput" min="20" max="400" step="1" value="80" />
+          </div>
+        </div>
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">High Cut / LPF</span>
+            <span class="fader-val-box" id="xoverLpfText">3200 Hz</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="xoverLpfThumb"></div>
+            <input type="range" class="strip-input" id="xoverLpfInput" min="600" max="18000" step="50" value="3200" />
+          </div>
+          <div class="fader-action-row">
+            <button type="button" class="btn-sm" id="xoverFlatBtn">Flat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel R-Limit -->
+      <div class="card mode-panel" data-panel="R-Limit">
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Limiter Threshold</span>
+            <span class="fader-val-box" id="limitThreshText">-1.0 dB</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="limitThreshThumb"></div>
+            <input type="range" class="strip-input" id="limitThreshInput" min="-24" max="0" step="0.5" value="-1.0" />
+          </div>
+        </div>
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Limiter Release</span>
+            <span class="fader-val-box" id="limitRelText">80 ms</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="limitRelThumb"></div>
+            <input type="range" class="strip-input" id="limitRelInput" min="15" max="400" step="5" value="80" />
+          </div>
+          <div class="fader-action-row">
+            <button type="button" class="btn-sm" id="limitFlatBtn">Flat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Subwoofer -->
+      <div class="card mode-panel" data-panel="Subwoofer">
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Sub Cutoff (LPF)</span>
+            <span class="fader-val-box" id="subFreqText">85 Hz</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="subFreqThumb"></div>
+            <input type="range" class="strip-input" id="subFreqInput" min="40" max="180" step="1" value="85" />
+          </div>
+        </div>
+        <div class="fader-box">
+          <div class="fader-top">
+            <span class="fader-label">Sub Bass Gain</span>
+            <span class="fader-val-box" id="subGainText">+0.0 dB</span>
+          </div>
+          <div class="strip-fader-wrap">
+            <div class="strip-rail"></div>
+            <div class="strip-thumb" id="subGainThumb"></div>
+            <input type="range" class="strip-input" id="subGainInput" min="-12" max="12" step="0.5" value="0" />
+          </div>
+          <div class="fader-action-row">
+            <button type="button" class="btn-sm" id="subFlatBtn">Flat</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- MODE 2: 31-Band -->
-    <div class="rack-card mode-panel" data-panel="31-Band">
-      <div class="panel-head">
-        <strong>MODE: 31-BAND GEQ</strong>
-        <button type="button" class="mini-btn" id="resetGe31Btn">Flat 0 dB</button>
+    <!-- Tab RTA -->
+    <div class="extra-view card" id="viewRTA">
+      <div class="graph-header">
+        <strong>REAL-TIME SPECTRUM ANALYZER</strong>
+        <span class="graph-readout">20 Hz – 20 kHz</span>
       </div>
-      <div class="ge31-scroll" id="ge31Container"></div>
-    </div>
-
-    <!-- MODE 3: X-Over -->
-    <div class="rack-card mode-panel" data-panel="X-Over">
-      <div class="panel-head">
-        <strong>MODE: X-OVER</strong>
-        <span class="panel-readout" id="xoverSummary">HPF 80 Hz | LPF 3200 Hz</span>
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>High-Pass / Low Cut</span>
-          <span class="ctrl-val" id="xoverHpfVal">80 Hz</span>
-        </div>
-        <input type="range" id="xoverHpfSlider" min="20" max="400" step="1" value="80" />
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Low-Pass / High Cut</span>
-          <span class="ctrl-val" id="xoverLpfVal">3200 Hz</span>
-        </div>
-        <input type="range" id="xoverLpfSlider" min="600" max="18000" step="50" value="3200" />
+      <div class="graph-frame">
+        <canvas id="rtaOnlyCanvas" width="620" height="220"></canvas>
       </div>
     </div>
 
-    <!-- MODE 4: Limiter -->
-    <div class="rack-card mode-panel" data-panel="Limiter">
-      <div class="panel-head">
-        <strong>MODE: LIMITER</strong>
-        <span class="panel-readout" id="limiterGrVal">GR: 0.0 dB</span>
+    <!-- Tab Media -->
+    <div class="extra-view card" id="viewMedia">
+      <div class="graph-header">
+        <strong>MEDIA SOURCE & QUICK PICK</strong>
+        <span class="graph-readout">Lokal / SD Card</span>
       </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Threshold / Ceiling</span>
-          <span class="ctrl-val" id="limiterThreshVal">-1.0 dB</span>
-        </div>
-        <input type="range" id="limiterThreshSlider" min="-24" max="0" step="0.5" value="-1.0" />
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Release</span>
-          <span class="ctrl-val" id="limiterReleaseVal">80 ms</span>
-        </div>
-        <input type="range" id="limiterReleaseSlider" min="15" max="400" step="5" value="80" />
-      </div>
-      <div class="led-meter-row" id="limiterLedRow"></div>
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">
+        Pilih berkas audio atau video dari penyimpanan perangkat lalu atur efek DSP secara real-time.
+      </p>
+      <button type="button" class="btn-sm active-green" id="mediaTabPickBtn">Pilih Berkas Audio / Video</button>
     </div>
 
-    <!-- MODE 5: Subwoofer -->
-    <div class="rack-card mode-panel" data-panel="Subwoofer">
-      <div class="panel-head">
-        <strong>MODE: SUBWOOFER</strong>
-        <span class="panel-readout" id="subSummary">LPF 85 Hz | +0.0 dB</span>
+    <!-- Tab Preset -->
+    <div class="extra-view card" id="viewPreset">
+      <div class="graph-header">
+        <strong>TUNING PRESETS</strong>
+        <span class="graph-readout">Vokal & Bass</span>
       </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Sub Cutoff Frequency</span>
-          <span class="ctrl-val" id="subFreqVal">85 Hz</span>
-        </div>
-        <input type="range" id="subFreqSlider" min="40" max="180" step="1" value="85" />
-      </div>
-      <div class="ctrl-row">
-        <div class="ctrl-top">
-          <span>Sub Bass Level</span>
-          <span class="ctrl-val" id="subGainVal">+0.0 dB</span>
-        </div>
-        <input type="range" id="subGainSlider" min="-12" max="12" step="0.5" value="0" />
+      <div class="preset-grid">
+        <button type="button" class="btn-sm" data-preset="FLAT">FLAT (0 dB)</button>
+        <button type="button" class="btn-sm" data-preset="VOCAL_WARM">VOKAL TEBAL & JERNIH</button>
+        <button type="button" class="btn-sm" data-preset="SUB_PUNCH">SUB PUNCH & CLEAN</button>
+        <button type="button" class="btn-sm" data-preset="LIVE_PA">LIVE RACK PA</button>
       </div>
     </div>
 
     <!-- Master L-R -->
-    <div class="rack-card master-bar">
-      <div class="master-label">MASTER L-R</div>
-      <div class="master-slider-wrap">
-        <input type="range" id="masterGainSlider" min="-24" max="6" step="0.5" value="0" />
+    <div class="master-card">
+      <div class="master-row">
+        <div class="master-title">MASTER<br />L-R</div>
+        <div class="master-meter-wrap">
+          <div class="master-led-rail"></div>
+          <div class="strip-thumb" id="masterThumb"></div>
+          <input type="range" class="strip-input" id="masterInput" min="-24" max="6" step="0.5" value="0" />
+        </div>
+        <div class="master-db-badge" id="masterText">+0.0 dB</div>
       </div>
-      <div class="master-val" id="masterGainVal">+0.0 dB</span>
     </div>
+  </div>
+
+  <!-- Navigasi Bawah -->
+  <div class="bottom-nav" id="bottomNav">
+    <button type="button" class="nav-btn active" data-nav="DSP">DSP</button>
+    <button type="button" class="nav-btn" data-nav="RTA">RTA</button>
+    <button type="button" class="nav-btn" data-nav="Media">Media</button>
+    <button type="button" class="nav-btn" data-nav="Preset">Preset</button>
   </div>
 
   <script>
     (function () {
-      const ISO_31_BANDS = [
+      const BANDS_31 = [
         20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160,
         200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
         2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
@@ -471,152 +813,220 @@
 
       const state = {
         mode: 'PEQ',
+        overlay: 'BOTH',
+        dspOn: true,
         bypass: false,
+        pinkNoise: false,
         peqFreq: 1005,
         peqGain: -2.5,
         peqQ: 0.20,
-        ge31Gains: Array(ISO_31_BANDS.length).fill(0),
+        ge31: Array(BANDS_31.length).fill(0),
+        hscFreq: 8000,
+        hscGain: 0,
         xoverHpf: 80,
         xoverLpf: 3200,
-        limiterThresh: -1.0,
-        limiterRelease: 80,
+        limitThresh: -1.0,
+        limitRel: 80,
         subFreq: 85,
         subGain: 0,
         masterDb: 0
       };
 
-      let audioCtx = null;
-      let mediaSource = null;
-      let bypassGain = null;
-      let dspGain = null;
+      let ctx = null;
+      let mediaSrc = null;
+      let pinkGain = null;
+      let dryGain = null;
+      let wetGain = null;
       let peqNode = null;
       let ge31Nodes = [];
+      let hscNode = null;
       let hpfNode = null;
       let lpfNode = null;
       let subNode = null;
       let limiterNode = null;
-      let masterNode = null;
+      let analyserNode = null;
+      let masterGain = null;
+      let freqBins = null;
 
-      const audioPlayer = document.getElementById('audioPlayer');
+      const audioEl = document.getElementById('audioEl');
       const pickFileBtn = document.getElementById('pickFileBtn');
-      const audioFileInput = document.getElementById('audioFileInput');
-      const fileNameLabel = document.getElementById('fileNameLabel');
+      const mediaTabPickBtn = document.getElementById('mediaTabPickBtn');
+      const mediaInput = document.getElementById('mediaInput');
+      const trackName = document.getElementById('trackName');
       const bypassBtn = document.getElementById('bypassBtn');
-      const dspStatusBadge = document.getElementById('dspStatusBadge');
+      const pinkNoiseBtn = document.getElementById('pinkNoiseBtn');
+      const dspPowerBtn = document.getElementById('dspPowerBtn');
+      const connPill = document.getElementById('connPill');
+      const connText = document.getElementById('connText');
 
-      function formatFreq(hz) {
-        return hz >= 1000 ? `${(hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 1)}k` : `${hz}`;
-      }
-
-      function formatDb(val) {
-        const n = Number(val);
+      function fmtDb(v) {
+        const n = Number(v);
         return `${n > 0 ? '+' : ''}${n.toFixed(1)} dB`;
       }
 
-      function dbToLinear(db) {
+      function fmtHzLabel(hz) {
+        if (hz >= 1000) {
+          const k = hz / 1000;
+          return `${Number.isInteger(k) ? k : k.toFixed(1)}kHz`;
+        }
+        return `${Math.round(hz)}Hz`;
+      }
+
+      function dbToGain(db) {
         return Math.pow(10, db / 20);
       }
 
-      function ensureAudioGraph() {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new Ctx();
+      function setThumbPos(inputEl, thumbEl) {
+        if (!inputEl || !thumbEl) return;
+        const min = parseFloat(inputEl.min);
+        const max = parseFloat(inputEl.max);
+        const val = parseFloat(inputEl.value);
+        const pct = max === min ? 0 : (val - min) / (max - min);
+        const clamped = Math.max(0, Math.min(1, pct));
+        thumbEl.style.left = `${(clamped * 100).toFixed(2)}%`;
+      }
+
+      function createPinkNoiseBuffer(audioCtx) {
+        const len = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
         }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+        return buf;
+      }
+
+      function ensureAudio() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
         }
-        if (!mediaSource && audioPlayer) {
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (!dryGain && audioEl) {
           try {
-            mediaSource = audioCtx.createMediaElementSource(audioPlayer);
+            mediaSrc = ctx.createMediaElementSource(audioEl);
 
-            bypassGain = audioCtx.createGain();
-            dspGain = audioCtx.createGain();
+            const noiseSrc = ctx.createBufferSource();
+            noiseSrc.buffer = createPinkNoiseBuffer(ctx);
+            noiseSrc.loop = true;
+            pinkGain = ctx.createGain();
+            pinkGain.gain.value = 0;
+            noiseSrc.connect(pinkGain);
+            noiseSrc.start();
 
-            peqNode = audioCtx.createBiquadFilter();
+            const sumInput = ctx.createGain();
+            mediaSrc.connect(sumInput);
+            pinkGain.connect(sumInput);
+
+            dryGain = ctx.createGain();
+            wetGain = ctx.createGain();
+
+            peqNode = ctx.createBiquadFilter();
             peqNode.type = 'peaking';
-            peqNode.frequency.value = state.peqFreq;
-            peqNode.gain.value = state.peqGain;
-            peqNode.Q.value = state.peqQ;
 
-            ge31Nodes = ISO_31_BANDS.map((freq, idx) => {
-              const f = audioCtx.createBiquadFilter();
+            ge31Nodes = BANDS_31.map((hz) => {
+              const f = ctx.createBiquadFilter();
               f.type = 'peaking';
-              f.frequency.value = freq;
+              f.frequency.value = hz;
               f.Q.value = 4.3;
-              f.gain.value = state.ge31Gains[idx];
               return f;
             });
 
-            hpfNode = audioCtx.createBiquadFilter();
+            hscNode = ctx.createBiquadFilter();
+            hscNode.type = 'highshelf';
+
+            hpfNode = ctx.createBiquadFilter();
             hpfNode.type = 'highpass';
-            hpfNode.frequency.value = state.xoverHpf;
             hpfNode.Q.value = 0.707;
 
-            lpfNode = audioCtx.createBiquadFilter();
+            lpfNode = ctx.createBiquadFilter();
             lpfNode.type = 'lowpass';
-            lpfNode.frequency.value = state.xoverLpf;
             lpfNode.Q.value = 0.707;
 
-            subNode = audioCtx.createBiquadFilter();
+            subNode = ctx.createBiquadFilter();
             subNode.type = 'lowshelf';
-            subNode.frequency.value = state.subFreq;
-            subNode.gain.value = state.subGain;
 
-            limiterNode = audioCtx.createDynamicsCompressor();
-            limiterNode.threshold.value = state.limiterThresh;
+            limiterNode = ctx.createDynamicsCompressor();
             limiterNode.knee.value = 0;
             limiterNode.ratio.value = 20;
             limiterNode.attack.value = 0.002;
-            limiterNode.release.value = state.limiterRelease / 1000;
 
-            masterNode = audioCtx.createGain();
-            masterNode.gain.value = dbToLinear(state.masterDb);
+            analyserNode = ctx.createAnalyser();
+            analyserNode.fftSize = 1024;
+            analyserNode.smoothingTimeConstant = 0.78;
+            freqBins = new Uint8Array(analyserNode.frequencyBinCount);
 
-            // Jalur Bypass langsung
-            mediaSource.connect(bypassGain);
-            bypassGain.connect(masterNode);
+            masterGain = ctx.createGain();
 
-            // Jalur DSP aktif
-            let prev = mediaSource;
-            prev.connect(peqNode);
-            prev = peqNode;
+            // Jalur Dry / Bypass
+            sumInput.connect(dryGain);
+            dryGain.connect(analyserNode);
+
+            // Jalur DSP Wet
+            let chain = sumInput;
+            chain.connect(peqNode);
+            chain = peqNode;
 
             ge31Nodes.forEach((node) => {
-              prev.connect(node);
-              prev = node;
+              chain.connect(node);
+              chain = node;
             });
 
-            prev.connect(hpfNode);
+            chain.connect(hscNode);
+            hscNode.connect(hpfNode);
             hpfNode.connect(lpfNode);
             lpfNode.connect(subNode);
             subNode.connect(limiterNode);
-            limiterNode.connect(dspGain);
-            dspGain.connect(masterNode);
+            limiterNode.connect(wetGain);
+            wetGain.connect(analyserNode);
 
-            masterNode.connect(audioCtx.destination);
+            analyserNode.connect(masterGain);
+            masterGain.connect(ctx.destination);
           } catch (_) {
-            // Abaikan jika media element belum siap
+            // Abaikan jika sumber media belum siap
           }
         }
-        applyDspParams();
+        syncAudioNodes();
       }
 
-      function applyDspParams() {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
+      function syncAudioNodes() {
+        const activeDsp = state.dspOn && !state.bypass;
+        connPill.classList.toggle('off', !activeDsp);
+        connText.textContent = state.bypass ? 'Bypass Aktif' : (state.dspOn ? 'Koneksi DSP' : 'DSP Off');
 
-        if (bypassGain && dspGain) {
-          bypassGain.gain.setTargetAtTime(state.bypass ? 1 : 0, now, 0.015);
-          dspGain.gain.setTargetAtTime(state.bypass ? 0 : 1, now, 0.015);
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (pinkGain) {
+          pinkGain.gain.setTargetAtTime(state.pinkNoise ? 0.65 : 0, now, 0.02);
+        }
+        if (dryGain && wetGain) {
+          dryGain.gain.setTargetAtTime(activeDsp ? 0 : 1, now, 0.015);
+          wetGain.gain.setTargetAtTime(activeDsp ? 1 : 0, now, 0.015);
         }
         if (peqNode) {
           peqNode.frequency.setTargetAtTime(state.peqFreq, now, 0.015);
           peqNode.gain.setTargetAtTime(state.peqGain, now, 0.015);
           peqNode.Q.setTargetAtTime(state.peqQ, now, 0.015);
         }
-        ge31Nodes.forEach((node, i) => {
-          node.gain.setTargetAtTime(state.ge31Gains[i], now, 0.015);
+        ge31Nodes.forEach((n, idx) => {
+          n.gain.setTargetAtTime(state.ge31[idx], now, 0.015);
         });
+        if (hscNode) {
+          hscNode.frequency.setTargetAtTime(state.hscFreq, now, 0.015);
+          hscNode.gain.setTargetAtTime(state.hscGain, now, 0.015);
+        }
         if (hpfNode) hpfNode.frequency.setTargetAtTime(state.xoverHpf, now, 0.015);
         if (lpfNode) lpfNode.frequency.setTargetAtTime(state.xoverLpf, now, 0.015);
         if (subNode) {
@@ -624,266 +1034,453 @@
           subNode.gain.setTargetAtTime(state.subGain, now, 0.015);
         }
         if (limiterNode) {
-          limiterNode.threshold.setTargetAtTime(state.limiterThresh, now, 0.015);
-          limiterNode.release.setTargetAtTime(state.limiterRelease / 1000, now, 0.015);
+          limiterNode.threshold.setTargetAtTime(state.limitThresh, now, 0.015);
+          limiterNode.release.setTargetAtTime(state.limitRel / 1000, now, 0.015);
         }
-        if (masterNode) {
-          masterNode.gain.setTargetAtTime(dbToLinear(state.masterDb), now, 0.015);
+        if (masterGain) {
+          masterGain.gain.setTargetAtTime(dbToGain(state.masterDb), now, 0.015);
         }
       }
 
-      function drawPeqCurve() {
-        const canvas = document.getElementById('peqCanvas');
+      function computeResponseDb(freq) {
+        let totalDb = 0;
+
+        // PEQ bell
+        const dOctPeq = Math.log2(freq / Math.max(20, state.peqFreq));
+        totalDb += state.peqGain * Math.exp(-0.5 * Math.pow(dOctPeq * state.peqQ * 2.2, 2));
+
+        // 31-Band sum
+        for (let i = 0; i < BANDS_31.length; i++) {
+          const g = state.ge31[i];
+          if (g !== 0) {
+            const dOct = Math.log2(freq / BANDS_31[i]);
+            totalDb += g * Math.exp(-0.5 * Math.pow(dOct * 4.5, 2));
+          }
+        }
+
+        // High shelf
+        if (state.hscGain !== 0) {
+          const s = 1 / (1 + Math.exp(-3.5 * Math.log2(freq / Math.max(100, state.hscFreq))));
+          totalDb += state.hscGain * s;
+        }
+
+        // Sub lowshelf
+        if (state.subGain !== 0) {
+          const subMask = 1 / (1 + Math.exp(4.0 * Math.log2(freq / Math.max(20, state.subFreq))));
+          totalDb += state.subGain * subMask;
+        }
+
+        // HPF / LPF rolloff visual
+        if (freq < state.xoverHpf) {
+          totalDb -= Math.min(12, Math.log2(state.xoverHpf / Math.max(1, freq)) * 6);
+        }
+        if (freq > state.xoverLpf) {
+          totalDb -= Math.min(12, Math.log2(freq / Math.max(1, state.xoverLpf)) * 6);
+        }
+
+        return Math.max(-12, Math.min(12, totalDb));
+      }
+
+      function renderGraphCanvas(canvas, showRta, showCurve) {
         if (!canvas) return;
-        const ctx = canvas.getContext('2d');
+        const g = canvas.getContext('2d');
         const w = canvas.width;
         const h = canvas.height;
-        const midY = h / 2;
+        const padLeft = 36;
+        const padRight = 10;
+        const padTop = 10;
+        const padBottom = 22;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
 
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = '#070b10';
-        ctx.fillRect(0, 0, w, h);
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = '#060a10';
+        g.fillRect(0, 0, w, h);
 
-        // Garis tengah 0 dB
-        ctx.strokeStyle = '#1d2b3c';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, midY);
-        ctx.lineTo(w, midY);
-        ctx.stroke();
+        // Grid dB (+12, +6, 0, -6, -12)
+        const dbTicks = [12, 6, 0, -6, -12];
+        g.font = '10px system-ui, sans-serif';
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
 
-        // Kurva respon PEQ sederhana
-        ctx.strokeStyle = '#2ce094';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
+        dbTicks.forEach((db) => {
+          const norm = (12 - db) / 24;
+          const y = padTop + norm * plotH;
+          g.strokeStyle = db === 0 ? '#2f4563' : '#152030';
+          g.lineWidth = db === 0 ? 1.2 : 1;
+          g.beginPath();
+          g.moveTo(padLeft, y);
+          g.lineTo(w - padRight, y);
+          g.stroke();
 
-        for (let x = 0; x <= w; x += 3) {
-          const norm = x / w;
-          const freq = 20 * Math.pow(1000, norm);
-          const logDist = Math.log2(freq / Math.max(20, state.peqFreq));
-          const bandwidthFactor = Math.max(0.1, state.peqQ);
-          const bell = Math.exp(-0.5 * Math.pow((logDist * bandwidthFactor * 2.2), 2));
-          const dbOffset = state.peqGain * bell;
-          const y = midY - (dbOffset / 15) * (h * 0.42);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      function setMode(modeName) {
-        state.mode = modeName;
-        document.querySelectorAll('#modeBar .mode-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mode === modeName);
-        });
-        document.querySelectorAll('.mode-panel').forEach((panel) => {
-          panel.classList.toggle('active', panel.dataset.panel === modeName);
-        });
-        if (modeName === 'PEQ') drawPeqCurve();
-      }
-
-      function buildGe31UI() {
-        const container = document.getElementById('ge31Container');
-        if (!container) return;
-        container.innerHTML = '';
-
-        ISO_31_BANDS.forEach((freq, idx) => {
-          const col = document.createElement('div');
-          col.className = 'ge31-band';
-
-          const valEl = document.createElement('div');
-          valEl.className = 'ge31-val';
-          valEl.textContent = '0.0';
-
-          const slider = document.createElement('input');
-          slider.type = 'range';
-          slider.className = 'ge31-slider';
-          slider.min = '-12';
-          slider.max = '12';
-          slider.step = '0.5';
-          slider.value = '0';
-
-          slider.addEventListener('input', () => {
-            const g = parseFloat(slider.value);
-            state.ge31Gains[idx] = g;
-            valEl.textContent = `${g > 0 ? '+' : ''}${g.toFixed(1)}`;
-            ensureAudioGraph();
-          });
-
-          const freqEl = document.createElement('div');
-          freqEl.className = 'ge31-freq';
-          freqEl.textContent = formatFreq(freq);
-
-          col.appendChild(valEl);
-          col.appendChild(slider);
-          col.appendChild(freqEl);
-          container.appendChild(col);
+          g.fillStyle = '#7f95b0';
+          g.fillText(`${db > 0 ? '+' : ''}${db}dB`, padLeft - 5, y);
         });
 
-        const resetBtn = document.getElementById('resetGe31Btn');
-        if (resetBtn) {
-          resetBtn.addEventListener('click', () => {
-            state.ge31Gains.fill(0);
-            container.querySelectorAll('.ge31-slider').forEach((s) => { s.value = '0'; });
-            container.querySelectorAll('.ge31-val').forEach((v) => { v.textContent = '0.0'; });
-            ensureAudioGraph();
-          });
-        }
-      }
+        // Grid Frekuensi (20Hz .. 20kHz)
+        const freqTicks = [20, 100, 500, 2000, 10000, 20000];
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
 
-      function buildLimiterLeds() {
-        const row = document.getElementById('limiterLedRow');
-        if (!row) return;
-        row.innerHTML = '';
-        for (let i = 0; i < 12; i++) {
-          const seg = document.createElement('div');
-          seg.className = 'led-seg';
-          row.appendChild(seg);
-        }
+        freqTicks.forEach((hz) => {
+          const t = Math.log10(hz / 20) / Math.log10(20000 / 20);
+          const x = padLeft + t * plotW;
+          g.strokeStyle = '#152030';
+          g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(x, padTop);
+          g.lineTo(x, padTop + plotH);
+          g.stroke();
 
-        setInterval(() => {
-          const segs = row.querySelectorAll('.led-seg');
-          const grEl = document.getElementById('limiterGrVal');
-          if (!segs.length) return;
+          g.fillStyle = '#7f95b0';
+          g.fillText(fmtHzLabel(hz), x, padTop + plotH + 5);
+        });
 
-          let gr = 0;
-          if (limiterNode && typeof limiterNode.reduction === 'number') {
-            gr = Math.abs(limiterNode.reduction);
-          }
-          if (grEl) grEl.textContent = `GR: -${gr.toFixed(1)} dB`;
-
-          const activeCount = Math.min(segs.length, Math.round((gr / 12) * segs.length));
-          segs.forEach((seg, i) => {
-            seg.className = 'led-seg';
-            if (i < activeCount) {
-              if (i < 7) seg.classList.add('on-green');
-              else if (i < 10) seg.classList.add('on-amber');
-              else seg.classList.add('on-red');
+        // RTA Spectrum bar/area
+        if (showRta) {
+          const bars = 44;
+          const barW = plotW / bars;
+          for (let i = 0; i < bars; i++) {
+            const u0 = i / bars;
+            const u1 = (i + 1) / bars;
+            const fMid = 20 * Math.pow(1000, (u0 + u1) * 0.5);
+            let mag = 0.14;
+            if (analyserNode && freqBins && ctx && ctx.state === 'running') {
+              analyserNode.getByteFrequencyData(freqBins);
+              const binIdx = Math.min(
+                freqBins.length - 1,
+                Math.max(0, Math.floor((fMid / (ctx.sampleRate * 0.5)) * freqBins.length))
+              );
+              mag = freqBins[binIdx] / 255;
             }
-          });
-        }, 90);
+            const bh = Math.max(2, mag * plotH * 0.88);
+            const bx = padLeft + u0 * plotW + 1;
+            const by = padTop + plotH - bh;
+            g.fillStyle = 'rgba(24, 214, 154, 0.36)';
+            g.fillRect(bx, by, Math.max(1.5, barW - 2), bh);
+          }
+        }
+
+        // Kurva Respon EQ / Filter
+        if (showCurve) {
+          g.strokeStyle = '#2ee69b';
+          g.lineWidth = 2;
+          g.beginPath();
+          for (let px = 0; px <= plotW; px += 2) {
+            const t = px / plotW;
+            const hz = 20 * Math.pow(1000, t);
+            const db = computeResponseDb(hz);
+            const py = padTop + ((12 - db) / 24) * plotH;
+            const x = padLeft + px;
+            if (px === 0) g.moveTo(x, py);
+            else g.lineTo(x, py);
+          }
+          g.stroke();
+        }
       }
 
-      function bindAll() {
-        pickFileBtn.addEventListener('click', () => audioFileInput.click());
-        audioFileInput.addEventListener('change', () => {
-          const file = audioFileInput.files && audioFileInput.files[0];
+      function updateReadoutHeader() {
+        const titleEl = document.getElementById('graphTitle');
+        const readEl = document.getElementById('graphReadout');
+        if (!titleEl || !readEl) return;
+
+        if (state.mode === 'PEQ') {
+          titleEl.textContent = 'PEQ CURVE';
+          readEl.textContent = `${state.peqFreq} Hz | ${fmtDb(state.peqGain)} | Q ${state.peqQ.toFixed(2)}`;
+        } else if (state.mode === '31-Band') {
+          titleEl.textContent = '31-BAND GEQ';
+          readEl.textContent = '20 Hz – 20 kHz';
+        } else if (state.mode === 'HSC') {
+          titleEl.textContent = 'HIGH SHELF';
+          readEl.textContent = `${state.hscFreq} Hz | ${fmtDb(state.hscGain)}`;
+        } else if (state.mode === 'X-Over') {
+          titleEl.textContent = 'CROSSOVER';
+          readEl.textContent = `HPF ${state.xoverHpf} Hz | LPF ${state.xoverLpf} Hz`;
+        } else if (state.mode === 'R-Limit') {
+          titleEl.textContent = 'LIMITER';
+          readEl.textContent = `TH ${fmtDb(state.limitThresh)} | REL ${state.limitRel} ms`;
+        } else {
+          titleEl.textContent = 'SUBWOOFER';
+          readEl.textContent = `LPF ${state.subFreq} Hz | ${fmtDb(state.subGain)}`;
+        }
+      }
+
+      function setMainMode(modeName) {
+        state.mode = modeName;
+        document.querySelectorAll('#mainModeStrip .mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === modeName);
+        });
+        document.querySelectorAll('.mode-panel').forEach((p) => {
+          p.classList.toggle('active', p.dataset.panel === modeName);
+        });
+        updateReadoutHeader();
+      }
+
+      function buildGe31() {
+        const wrap = document.getElementById('ge31Grid');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+
+        BANDS_31.forEach((hz, i) => {
+          const col = document.createElement('div');
+          col.className = 'ge31-col';
+
+          const val = document.createElement('div');
+          val.className = 'ge31-val';
+          val.textContent = '0.0';
+
+          const sl = document.createElement('input');
+          sl.type = 'range';
+          sl.className = 'ge31-slider';
+          sl.min = '-12';
+          sl.max = '12';
+          sl.step = '0.5';
+          sl.value = String(state.ge31[i]);
+
+          sl.addEventListener('input', () => {
+            const g = parseFloat(sl.value);
+            state.ge31[i] = g;
+            val.textContent = `${g > 0 ? '+' : ''}${g.toFixed(1)}`;
+            ensureAudio();
+          });
+
+          const lbl = document.createElement('div');
+          lbl.className = 'ge31-hz';
+          lbl.textContent = fmtHzLabel(hz).replace('Hz', '');
+
+          col.appendChild(val);
+          col.appendChild(sl);
+          col.appendChild(lbl);
+          wrap.appendChild(col);
+        });
+
+        document.getElementById('ge31FlatBtn').addEventListener('click', () => {
+          state.ge31.fill(0);
+          wrap.querySelectorAll('.ge31-slider').forEach((s) => { s.value = '0'; });
+          wrap.querySelectorAll('.ge31-val').forEach((v) => { v.textContent = '0.0'; });
+          ensureAudio();
+        });
+      }
+
+      function bindStripSlider(inputId, thumbId, textId, formatter, onChange) {
+        const inp = document.getElementById(inputId);
+        const thm = document.getElementById(thumbId);
+        const txt = document.getElementById(textId);
+        if (!inp) return;
+
+        function update() {
+          setThumbPos(inp, thm);
+          if (txt && formatter) txt.textContent = formatter(inp.value);
+          if (onChange) onChange(inp.value);
+        }
+
+        inp.addEventListener('input', () => {
+          update();
+          ensureAudio();
+        });
+
+        update();
+        return { inp, update };
+      }
+
+      function initUI() {
+        const triggerPick = () => mediaInput.click();
+        pickFileBtn.addEventListener('click', triggerPick);
+        mediaTabPickBtn.addEventListener('click', triggerPick);
+
+        mediaInput.addEventListener('change', () => {
+          const file = mediaInput.files && mediaInput.files[0];
           if (!file) return;
-          fileNameLabel.textContent = file.name;
-          const url = URL.createObjectURL(file);
-          audioPlayer.src = url;
-          ensureAudioGraph();
-          audioPlayer.play().catch(() => {});
+          trackName.textContent = file.name;
+          audioEl.src = URL.createObjectURL(file);
+          ensureAudio();
+          audioEl.play().catch(() => {});
         });
 
         bypassBtn.addEventListener('click', () => {
           state.bypass = !state.bypass;
           bypassBtn.textContent = state.bypass ? 'Bypass: ON' : 'Bypass: OFF';
-          bypassBtn.classList.toggle('active', state.bypass);
-          dspStatusBadge.textContent = state.bypass ? 'DSP BYPASS' : 'DSP ACTIVE';
-          dspStatusBadge.classList.toggle('bypassed', state.bypass);
-          ensureAudioGraph();
+          bypassBtn.classList.toggle('active-amber', state.bypass);
+          ensureAudio();
         });
 
-        document.querySelectorAll('#modeBar .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        pinkNoiseBtn.addEventListener('click', () => {
+          state.pinkNoise = !state.pinkNoise;
+          pinkNoiseBtn.textContent = state.pinkNoise ? 'Pink Noise: ON' : 'Pink Noise: OFF';
+          pinkNoiseBtn.classList.toggle('active-green', state.pinkNoise);
+          ensureAudio();
         });
 
-        // PEQ
-        const peqGainSlider = document.getElementById('peqGainSlider');
-        const peqFreqSlider = document.getElementById('peqFreqSlider');
-        const peqQSlider = document.getElementById('peqQSlider');
-        const peqGainVal = document.getElementById('peqGainVal');
-        const peqFreqVal = document.getElementById('peqFreqVal');
-        const peqQVal = document.getElementById('peqQVal');
-        const peqSummary = document.getElementById('peqSummary');
+        dspPowerBtn.addEventListener('click', () => {
+          state.dspOn = !state.dspOn;
+          dspPowerBtn.textContent = state.dspOn ? 'ON' : 'OFF';
+          dspPowerBtn.classList.toggle('off', !state.dspOn);
+          ensureAudio();
+        });
 
-        function syncPeq() {
-          state.peqGain = parseFloat(peqGainSlider.value);
-          state.peqFreq = parseInt(peqFreqSlider.value, 10);
-          state.peqQ = parseFloat(peqQSlider.value);
-          peqGainVal.textContent = formatDb(state.peqGain);
-          peqFreqVal.textContent = `${state.peqFreq} Hz`;
-          peqQVal.textContent = state.peqQ.toFixed(2);
-          peqSummary.textContent = `${state.peqFreq} Hz | ${formatDb(state.peqGain)} | Q ${state.peqQ.toFixed(2)}`;
-          drawPeqCurve();
-          ensureAudioGraph();
-        }
-        peqGainSlider.addEventListener('input', syncPeq);
-        peqFreqSlider.addEventListener('input', syncPeq);
-        peqQSlider.addEventListener('input', syncPeq);
+        document.querySelectorAll('#mainModeStrip .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setMainMode(btn.dataset.mode));
+        });
 
-        // X-Over
-        const xoverHpfSlider = document.getElementById('xoverHpfSlider');
-        const xoverLpfSlider = document.getElementById('xoverLpfSlider');
-        const xoverHpfVal = document.getElementById('xoverHpfVal');
-        const xoverLpfVal = document.getElementById('xoverLpfVal');
-        const xoverSummary = document.getElementById('xoverSummary');
+        document.querySelectorAll('#subViewStrip .sub-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.overlay = btn.dataset.overlay;
+            document.querySelectorAll('#subViewStrip .sub-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.overlay === state.overlay);
+            });
+          });
+        });
 
-        function syncXover() {
-          state.xoverHpf = parseInt(xoverHpfSlider.value, 10);
-          state.xoverLpf = parseInt(xoverLpfSlider.value, 10);
-          xoverHpfVal.textContent = `${state.xoverHpf} Hz`;
-          xoverLpfVal.textContent = `${state.xoverLpf} Hz`;
-          xoverSummary.textContent = `HPF ${state.xoverHpf} Hz | LPF ${state.xoverLpf} Hz`;
-          ensureAudioGraph();
-        }
-        xoverHpfSlider.addEventListener('input', syncXover);
-        xoverLpfSlider.addEventListener('input', syncXover);
+        // PEQ controls
+        const peqG = bindStripSlider('peqGainInput', 'peqGainThumb', 'peqGainText', fmtDb, (v) => {
+          state.peqGain = parseFloat(v);
+          updateReadoutHeader();
+        });
+        const peqF = bindStripSlider('peqFreqInput', 'peqFreqThumb', 'peqFreqText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
+          state.peqFreq = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        const peqQ = bindStripSlider('peqQInput', 'peqQThumb', 'peqQText', (v) => Number(v).toFixed(2), (v) => {
+          state.peqQ = parseFloat(v);
+          updateReadoutHeader();
+        });
 
-        // Limiter
-        const limiterThreshSlider = document.getElementById('limiterThreshSlider');
-        const limiterReleaseSlider = document.getElementById('limiterReleaseSlider');
-        const limiterThreshVal = document.getElementById('limiterThreshVal');
-        const limiterReleaseVal = document.getElementById('limiterReleaseVal');
+        document.getElementById('peqFlatBtn').addEventListener('click', () => {
+          peqG.inp.value = '0';
+          peqQ.inp.value = '1.00';
+          peqG.update();
+          peqQ.update();
+          ensureAudio();
+        });
 
-        function syncLimiter() {
-          state.limiterThresh = parseFloat(limiterThreshSlider.value);
-          state.limiterRelease = parseInt(limiterReleaseSlider.value, 10);
-          limiterThreshVal.textContent = formatDb(state.limiterThresh);
-          limiterReleaseVal.textContent = `${state.limiterRelease} ms`;
-          ensureAudioGraph();
-        }
-        limiterThreshSlider.addEventListener('input', syncLimiter);
-        limiterReleaseSlider.addEventListener('input', syncLimiter);
+        // HSC controls
+        const hscF = bindStripSlider('hscFreqInput', 'hscFreqThumb', 'hscFreqText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
+          state.hscFreq = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        const hscG = bindStripSlider('hscGainInput', 'hscGainThumb', 'hscGainText', fmtDb, (v) => {
+          state.hscGain = parseFloat(v);
+          updateReadoutHeader();
+        });
+        document.getElementById('hscFlatBtn').addEventListener('click', () => {
+          hscG.inp.value = '0';
+          hscG.update();
+          ensureAudio();
+        });
 
-        // Subwoofer
-        const subFreqSlider = document.getElementById('subFreqSlider');
-        const subGainSlider = document.getElementById('subGainSlider');
-        const subFreqVal = document.getElementById('subFreqVal');
-        const subGainVal = document.getElementById('subGainVal');
-        const subSummary = document.getElementById('subSummary');
+        // X-Over controls
+        const xoH = bindStripSlider('xoverHpfInput', 'xoverHpfThumb', 'xoverHpfText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
+          state.xoverHpf = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        const xoL = bindStripSlider('xoverLpfInput', 'xoverLpfThumb', 'xoverLpfText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
+          state.xoverLpf = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        document.getElementById('xoverFlatBtn').addEventListener('click', () => {
+          xoH.inp.value = '20';
+          xoL.inp.value = '18000';
+          xoH.update();
+          xoL.update();
+          ensureAudio();
+        });
 
-        function syncSub() {
-          state.subFreq = parseInt(subFreqSlider.value, 10);
-          state.subGain = parseFloat(subGainSlider.value);
-          subFreqVal.textContent = `${state.subFreq} Hz`;
-          subGainVal.textContent = formatDb(state.subGain);
-          subSummary.textContent = `LPF ${state.subFreq} Hz | ${formatDb(state.subGain)}`;
-          ensureAudioGraph();
-        }
-        subFreqSlider.addEventListener('input', syncSub);
-        subGainSlider.addEventListener('input', syncSub);
+        // R-Limit controls
+        const limT = bindStripSlider('limitThreshInput', 'limitThreshThumb', 'limitThreshText', fmtDb, (v) => {
+          state.limitThresh = parseFloat(v);
+          updateReadoutHeader();
+        });
+        const limR = bindStripSlider('limitRelInput', 'limitRelThumb', 'limitRelText', (v) => `${parseInt(v, 10)} ms`, (v) => {
+          state.limitRel = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        document.getElementById('limitFlatBtn').addEventListener('click', () => {
+          limT.inp.value = '0';
+          limR.inp.value = '50';
+          limT.update();
+          limR.update();
+          ensureAudio();
+        });
+
+        // Subwoofer controls
+        const subF = bindStripSlider('subFreqInput', 'subFreqThumb', 'subFreqText', (v) => `${parseInt(v, 10)} Hz`, (v) => {
+          state.subFreq = parseInt(v, 10);
+          updateReadoutHeader();
+        });
+        const subG = bindStripSlider('subGainInput', 'subGainThumb', 'subGainText', fmtDb, (v) => {
+          state.subGain = parseFloat(v);
+          updateReadoutHeader();
+        });
+        document.getElementById('subFlatBtn').addEventListener('click', () => {
+          subG.inp.value = '0';
+          subG.update();
+          ensureAudio();
+        });
 
         // Master L-R
-        const masterGainSlider = document.getElementById('masterGainSlider');
-        const masterGainVal = document.getElementById('masterGainVal');
-
-        masterGainSlider.addEventListener('input', () => {
-          state.masterDb = parseFloat(masterGainSlider.value);
-          masterGainVal.textContent = formatDb(state.masterDb);
-          ensureAudioGraph();
+        const masterCtrl = bindStripSlider('masterInput', 'masterThumb', 'masterText', fmtDb, (v) => {
+          state.masterDb = parseFloat(v);
         });
 
-        audioPlayer.addEventListener('play', () => ensureAudioGraph());
-        document.addEventListener('pointerdown', () => ensureAudioGraph(), { passive: true });
+        // Presets
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.preset;
+            if (p === 'FLAT') {
+              peqG.inp.value = '0';
+              peqQ.inp.value = '1.00';
+              subG.inp.value = '0';
+              hscG.inp.value = '0';
+            } else if (p === 'VOCAL_WARM') {
+              peqF.inp.value = '240';
+              peqG.inp.value = '2.5';
+              peqQ.inp.value = '1.40';
+              hscF.inp.value = '7500';
+              hscG.inp.value = '2.0';
+            } else if (p === 'SUB_PUNCH') {
+              subF.inp.value = '80';
+              subG.inp.value = '4.5';
+              xoH.inp.value = '45';
+            } else if (p === 'LIVE_PA') {
+              peqF.inp.value = '1000';
+              peqG.inp.value = '-1.5';
+              peqQ.inp.value = '1.20';
+              limT.inp.value = '-1.5';
+            }
+            [peqG, peqF, peqQ, hscF, hscG, xoH, xoL, limT, limR, subF, subG, masterCtrl].forEach((c) => c.update());
+            ensureAudio();
+          });
+        });
+
+        // Bottom nav
+        document.querySelectorAll('#bottomNav .nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.nav;
+            document.querySelectorAll('#bottomNav .nav-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.nav === target);
+            });
+            document.querySelectorAll('.extra-view').forEach((v) => {
+              v.classList.toggle('active', v.id === `view${target}`);
+            });
+          });
+        });
+
+        audioEl.addEventListener('play', () => ensureAudio());
+        document.addEventListener('pointerdown', () => ensureAudio(), { passive: true });
       }
 
-      buildGe31UI();
-      buildLimiterLeds();
-      bindAll();
-      drawPeqCurve();
-      setMode('PEQ');
+      buildGe31();
+      initUI();
+      setMainMode('PEQ');
+
+      function loop() {
+        const showRta = state.overlay === 'RTA' || state.overlay === 'BOTH';
+        const showCurve = state.overlay === 'CURVE' || state.overlay === 'BOTH';
+        renderGraphCanvas(document.getElementById('dspGraphCanvas'), showRta, showCurve);
+        renderGraphCanvas(document.getElementById('rtaOnlyCanvas'), true, true);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
