@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSP Mixer Rack</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #141b29;
+      --panel-2: #1c263a;
+      --border: #2b3a55;
+      --accent: #00e5a8;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #e6edf7;
+      --muted: #8fa1bd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 68px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .badge {
+      background: rgba(0, 229, 168, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 168, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .player-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    audio {
+      width: 100%;
+      height: 36px;
+    }
+    .row-btn {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active {
+      background: var(--accent);
+      color: #062119;
+      border-color: var(--accent);
+    }
+    .peq-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    canvas {
+      width: 100%;
+      height: 150px;
+      background: #080c13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    .ctrl-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .ctrl-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .val {
+      color: var(--accent-2);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+    .master-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .meter-bg {
+      flex: 1;
+      height: 12px;
+      background: #080c13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 45%;
+      background: linear-gradient(90deg, var(--accent), var(--warn), var(--danger));
+      transition: width 0.08s linear;
+    }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+      z-index: 10;
+    }
+    .nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 2px;
+    }
+    .nav button.active {
+      background: transparent;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <strong>RACK DSP CONSOLE</strong>
+      <span class="badge" id="dspStatus">DSP ACTIVE</span>
+    </div>
+
+    <!-- Blok Pemutar Audio Lokal -->
+    <div class="card player-box">
+      <div class="row-btn">
+        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <span>Pilih File Audio:</span>
+          <input type="file" id="fileInput" accept="audio/*" style="font-size:11px; max-width:190px;" />
+        </label>
+        <button id="btnBypass">Bypass: OFF</button>
+      </div>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <!-- Tab Mode DSP -->
+    <div class="card">
+      <div class="row-btn" id="modeTabs">
+        <button class="active" data-mode="PEQ">PEQ</button>
+        <button data-mode="31-BAND">31-Band</button>
+        <button data-mode="X-OVER">X-Over</button>
+        <button data-mode="LIMITER">Limiter</button>
+        <button data-mode="SUB">Subwoofer</button>
+      </div>
+    </div>
+
+    <!-- Kurva & Parameter -->
+    <div class="card">
+      <div class="peq-header">
+        <span id="activeModeLabel">MODE: PEQ CURVE</span>
+        <span id="readoutSummary">215 Hz | +3.0 dB | Q 1.4</span>
+      </div>
+      <canvas id="eqCanvas" width="480" height="150"></canvas>
+
+      <div class="ctrl-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-top">
+            <span>Gain</span>
+            <span class="val" id="gainVal">+3.0 dB</span>
+          </div>
+          <input type="range" id="gainSlider" min="-12" max="12" step="0.5" value="3" />
+        </div>
+
+        <div class="ctrl-item">
+          <div class="ctrl-top">
+            <span>Frequency</span>
+            <span class="val" id="freqVal">215 Hz</span>
+          </div>
+          <input type="range" id="freqSlider" min="20" max="20000" step="5" value="215" />
+        </div>
+
+        <div class="ctrl-item">
+          <div class="ctrl-top">
+            <span>Q-Factor (Bandwidth)</span>
+            <span class="val" id="qVal">1.40</span>
+          </div>
+          <input type="range" id="qSlider" min="0.2" max="8.0" step="0.05" value="1.4" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Output -->
+    <div class="card">
+      <div class="ctrl-top">
+        <span>MASTER L-R</span>
+        <span class="val" id="masterVal">0.0 dB</span>
+      </div>
+      <div class="master-bar">
+        <input type="range" id="masterSlider" min="-24" max="6" step="0.5" value="0" style="max-width:150px;" />
+        <div class="meter-bg">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" id="bottomNav">
+    <button class="active" data-tab="DSP">DSP</button>
+    <button data-tab="RTA">RTA</button>
+    <button data-tab="MEDIA">Media</button>
+    <button data-tab="PRESET">Preset</button>
+  </nav>
+
+  <script>
+    const canvas = document.getElementById("eqCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const gainSlider = document.getElementById("gainSlider");
+    const freqSlider = document.getElementById("freqSlider");
+    const qSlider = document.getElementById("qSlider");
+    const masterSlider = document.getElementById("masterSlider");
+    const btnBypass = document.getElementById("btnBypass");
+    const dspStatus = document.getElementById("dspStatus");
+    const fileInput = document.getElementById("fileInput");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const meterFill = document.getElementById("meterFill");
+
+    let bypass = false;
+    let currentMode = "PEQ";
+    let audioCtx, sourceNode, biquadFilter, gainNode, analyser;
+
+    function setupWebAudio() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+      biquadFilter = audioCtx.createBiquadFilter();
+      biquadFilter.type = "peaking";
+      gainNode = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      sourceNode.connect(biquadFilter);
+      biquadFilter.connect(gainNode);
+      gainNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      updateAudioParams();
+      animateMeter();
+    }
+
+    function updateAudioParams() {
+      const gain = parseFloat(gainSlider.value);
+      const freq = parseFloat(freqSlider.value);
+      const q = parseFloat(qSlider.value);
+      const masterDb = parseFloat(masterSlider.value);
+
+      document.getElementById("gainVal").textContent = `${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB`;
+      document.getElementById("freqVal").textContent = `${Math.round(freq)} Hz`;
+      document.getElementById("qVal").textContent = q.toFixed(2);
+      document.getElementById("masterVal").textContent = `${masterDb >= 0 ? "+" : ""}${masterDb.toFixed(1)} dB`;
+      document.getElementById("readoutSummary").textContent =
+        `${Math.round(freq)} Hz | ${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB | Q ${q.toFixed(2)}`;
+
+      if (audioCtx && biquadFilter && gainNode) {
+        biquadFilter.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.02);
+        biquadFilter.Q.setTargetAtTime(q, audioCtx.currentTime, 0.02);
+        biquadFilter.gain.setTargetAtTime(bypass ? 0 : gain, audioCtx.currentTime, 0.02);
+        const linearGain = bypass ? 1 : Math.pow(10, masterDb / 20);
+        gainNode.gain.setTargetAtTime(linearGain, audioCtx.currentTime, 0.02);
+      }
+      drawCurve();
+    }
+
+    function drawCurve() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Garis tengah 0 dB
+      ctx.strokeStyle = "#223047";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const gain = bypass ? 0 : parseFloat(gainSlider.value);
+      const centerFreq = parseFloat(freqSlider.value);
+      const q = parseFloat(qSlider.value);
+
+      // Kurva PEQ sederhana berbasis logaritma frekuensi
+      const normCenter = Math.log10(centerFreq / 20) / Math.log10(20000 / 20);
+      const widthPx = Math.max(18, 130 / q);
+
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      for (let x = 0; x <= w; x += 2) {
+        const t = x / w;
+        const dist = (t - normCenter) * w;
+        const bell = Math.exp(-(dist * dist) / (2 * widthPx * widthPx));
+        const dbOffset = gain * bell;
+        const y = h / 2 - (dbOffset / 12) * (h * 0.42);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h / 2);
+      ctx.closePath();
+
+      ctx.fillStyle = "rgba(0, 229, 168, 0.24)";
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const t = x / w;
+        const dist = (t - normCenter) * w;
+        const bell = Math.exp(-(dist * dist) / (2 * widthPx * widthPx));
+        const dbOffset = gain * bell;
+        const y = h / 2 - (dbOffset / 12) * (h * 0.42);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#00e5a8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function animateMeter() {
+      if (!analyser) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      function tick() {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        const pct = Math.min(100, Math.round((avg / 180) * 100));
+        meterFill.style.width = `${pct}%`;
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    [gainSlider, freqSlider, qSlider, masterSlider].forEach(el => {
+      el.addEventListener("input", updateAudioParams);
+    });
+
+    btnBypass.addEventListener("click", () => {
+      bypass = !bypass;
+      btnBypass.textContent = `Bypass: ${bypass ? "ON" : "OFF"}`;
+      btnBypass.classList.toggle("active", bypass);
+      dspStatus.textContent = bypass ? "DSP BYPASS" : "DSP ACTIVE";
+      updateAudioParams();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      audioPlayer.src = url;
+      setupWebAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioPlayer.play().catch(() => {});
+    });
+
+    audioPlayer.addEventListener("play", () => {
+      setupWebAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    });
+
+    document.querySelectorAll("#modeTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modeTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        document.getElementById("activeModeLabel").textContent = `MODE: ${currentMode}`;
+      });
+    });
+
+    document.querySelectorAll("#bottomNav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bottomNav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    drawCurve();
+  </script>
+</body>
+</html>
