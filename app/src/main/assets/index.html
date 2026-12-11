@@ -971,6 +971,7 @@
         2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
       ];
       const SERP_STORAGE_KEY = 'olivia_serpapi_key';
+      const DEFAULT_SERP_API_KEY = 'ISI_API_KEY_SERPAPI_ANDA_DI_SINI';
 
       const state = {
         mode: 'PEQ',
@@ -1569,8 +1570,17 @@
       function initYouTubeSearch() {
         try {
           const savedKey = localStorage.getItem(SERP_STORAGE_KEY);
-          if (savedKey && serpApiKeyInput) {
-            serpApiKeyInput.value = savedKey;
+          const fallbackKey =
+            DEFAULT_SERP_API_KEY && DEFAULT_SERP_API_KEY !== 'ISI_API_KEY_SERPAPI_ANDA_DI_SINI'
+              ? DEFAULT_SERP_API_KEY.trim()
+              : '';
+          const activeKey = (savedKey && savedKey.trim()) || fallbackKey;
+
+          if (activeKey && serpApiKeyInput) {
+            serpApiKeyInput.value = activeKey;
+            ytStatusText.textContent = savedKey
+              ? 'API Key tersimpan otomatis siap digunakan.'
+              : 'API Key bawaan otomatis terisi. Tekan Cari untuk memulai.';
           }
         } catch (_) {}
 
