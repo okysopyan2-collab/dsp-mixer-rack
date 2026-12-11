@@ -593,16 +593,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px;
-      align-items: flex-start;
-    }
-
-    .yt-thumb {
-      width: 104px;
-      height: 60px;
-      object-fit: cover;
-      border-radius: 7px;
-      background: #080d14;
-      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .yt-meta {
@@ -616,16 +608,14 @@
       color: var(--text-main);
       line-height: 1.3;
       margin-bottom: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .yt-item-sub {
       font-size: 10px;
       color: var(--text-muted);
-      margin-bottom: 6px;
     }
 
     .yt-item-actions {
@@ -878,40 +868,40 @@
       </div>
     </div>
 
-    <!-- Tab Pencarian Video YouTube (SerpApi) -->
+    <!-- Tab YouTube Langsung (Tanpa API Key SerpApi) -->
     <div class="extra-view card" id="viewYT">
       <div class="graph-header">
-        <strong>YOUTUBE SEARCH (SERPAPI)</strong>
-        <span class="graph-readout">engine=youtube</span>
+        <strong>YOUTUBE DIRECT</strong>
+        <span class="graph-readout">Tanpa API Key</span>
       </div>
 
       <div class="yt-form-stack">
         <div class="yt-search-row">
-          <input type="password" class="yt-input" id="serpApiKeyInput" placeholder="Masukkan SerpApi API Key" autocomplete="off" />
-          <button type="button" class="btn-sm" id="saveSerpKeyBtn">Simpan Key</button>
+          <input type="search" class="yt-input" id="ytSearchQueryInput" value="Adella" placeholder="Cari judul lagu / video di YouTube..." />
+          <button type="button" class="btn-sm active-green" id="ytOpenSearchBtn">Cari di YT</button>
         </div>
         <div class="yt-search-row">
-          <input type="search" class="yt-input" id="ytQueryInput" placeholder="Cari lagu, karaoke, atau video YouTube..." />
-          <button type="button" class="btn-sm active-green" id="ytSearchBtn">Cari</button>
+          <input type="text" class="yt-input" id="ytDirectLinkInput" placeholder="Tempel link YouTube atau ID video (contoh: dQw4w9WgXcQ)" />
+          <button type="button" class="btn-sm" id="ytPlayDirectBtn">Putar Embed</button>
         </div>
       </div>
 
-      <div class="yt-status" id="ytStatusText">Masukkan API Key SerpApi lalu ketik kata kunci video YouTube.</div>
+      <div class="yt-status" id="ytDirectStatus">Ketik kata kunci lalu tekan Cari di YT, atau tempel link/ID video untuk diputar langsung.</div>
 
       <div class="yt-embed-box" id="ytEmbedBox">
         <div class="graph-header">
-          <strong id="ytPlayingTitle">Pemutar YouTube</strong>
+          <strong id="ytPlayingLabel">Pemutar YouTube</strong>
           <button type="button" class="btn-sm" id="ytCloseEmbedBtn">Tutup</button>
         </div>
         <div class="yt-iframe-wrap">
           <iframe id="ytIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
         <div class="yt-item-actions">
-          <a class="btn-sm active-green" id="ytExternalLink" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube / PiP</a>
+          <a class="btn-sm active-green" id="ytOpenAppLink" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube / PiP</a>
         </div>
       </div>
 
-      <div class="yt-results-list" id="ytResultsList"></div>
+      <div class="yt-results-list" id="ytHistoryList"></div>
     </div>
 
     <!-- Tab Media -->
@@ -970,8 +960,7 @@
         200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
         2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
       ];
-      const SERP_STORAGE_KEY = 'olivia_serpapi_key';
-      const DEFAULT_SERP_API_KEY = 'ISI_API_KEY_SERPAPI_ANDA_DI_SINI';
+      const YT_HISTORY_KEY = 'olivia_yt_direct_history';
 
       const state = {
         mode: 'PEQ',
@@ -1021,17 +1010,17 @@
       const connPill = document.getElementById('connPill');
       const connText = document.getElementById('connText');
 
-      const serpApiKeyInput = document.getElementById('serpApiKeyInput');
-      const saveSerpKeyBtn = document.getElementById('saveSerpKeyBtn');
-      const ytQueryInput = document.getElementById('ytQueryInput');
-      const ytSearchBtn = document.getElementById('ytSearchBtn');
-      const ytStatusText = document.getElementById('ytStatusText');
-      const ytResultsList = document.getElementById('ytResultsList');
+      const ytSearchQueryInput = document.getElementById('ytSearchQueryInput');
+      const ytOpenSearchBtn = document.getElementById('ytOpenSearchBtn');
+      const ytDirectLinkInput = document.getElementById('ytDirectLinkInput');
+      const ytPlayDirectBtn = document.getElementById('ytPlayDirectBtn');
+      const ytDirectStatus = document.getElementById('ytDirectStatus');
       const ytEmbedBox = document.getElementById('ytEmbedBox');
-      const ytPlayingTitle = document.getElementById('ytPlayingTitle');
+      const ytPlayingLabel = document.getElementById('ytPlayingLabel');
       const ytIframe = document.getElementById('ytIframe');
-      const ytExternalLink = document.getElementById('ytExternalLink');
+      const ytOpenAppLink = document.getElementById('ytOpenAppLink');
       const ytCloseEmbedBtn = document.getElementById('ytCloseEmbedBtn');
+      const ytHistoryList = document.getElementById('ytHistoryList');
 
       function fmtDb(v) {
         const n = Number(v);
@@ -1444,160 +1433,133 @@
         return { inp, update };
       }
 
-      function extractYouTubeId(item) {
-        if (item.video_id) return item.video_id;
-        const link = item.link || '';
-        const watchMatch = link.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
-        if (watchMatch) return watchMatch[1];
-        const shortMatch = link.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
+      function parseYouTubeId(rawInput) {
+        const val = (rawInput || '').trim();
+        if (!val) return '';
+        const vMatch = val.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+        if (vMatch) return vMatch[1];
+        const shortMatch = val.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
         if (shortMatch) return shortMatch[1];
-        return '';
+        const shortsMatch = val.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/);
+        if (shortsMatch) return shortsMatch[1];
+        const embedMatch = val.match(/youtube\.com\/embed\/([A-Za-z0-9_-]{6,})/);
+        if (embedMatch) return embedMatch[1];
+        const idMatch = val.match(/^[A-Za-z0-9_-]{6,}$/);
+        return idMatch ? idMatch[0] : '';
       }
 
-      function renderYouTubeResults(results) {
-        ytResultsList.innerHTML = '';
-        if (!results || !results.length) {
-          ytResultsList.innerHTML = '<div class="yt-status">Tidak ada video ditemukan untuk kata kunci ini.</div>';
+      function loadYtHistory() {
+        try {
+          const raw = localStorage.getItem(YT_HISTORY_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveYtHistoryItem(videoId) {
+        if (!videoId) return;
+        const current = loadYtHistory().filter((item) => item !== videoId);
+        current.unshift(videoId);
+        const trimmed = current.slice(0, 8);
+        try {
+          localStorage.setItem(YT_HISTORY_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+        renderYtHistory(trimmed);
+      }
+
+      function playYouTubeVideoId(videoId) {
+        if (!videoId) {
+          ytDirectStatus.textContent = 'Format link atau ID video YouTube belum valid.';
           return;
         }
+        const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        ytPlayingLabel.textContent = `Video ID: ${videoId}`;
+        ytIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1`;
+        ytOpenAppLink.href = watchUrl;
+        ytEmbedBox.classList.add('active');
+        ytDirectStatus.textContent = `Memutar video YouTube (${videoId}) tanpa API Key.`;
+        saveYtHistoryItem(videoId);
+      }
 
-        results.forEach((item) => {
-          const vid = extractYouTubeId(item);
-          const watchUrl = item.link || (vid ? `https://www.youtube.com/watch?v=${vid}` : 'https://www.youtube.com');
-          const thumbUrl =
-            (item.thumbnail && (item.thumbnail.static || item.thumbnail.rich)) ||
-            (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '');
-          const channelName = (item.channel && item.channel.name) || item.channel_name || 'YouTube';
-          const lengthText = item.length || '';
-          const viewsText = typeof item.views === 'number' ? `${item.views.toLocaleString('id-ID')} views` : (item.views || '');
+      function renderYtHistory(items) {
+        ytHistoryList.innerHTML = '';
+        if (!items || !items.length) return;
 
-          const card = document.createElement('div');
-          card.className = 'yt-item';
-
-          if (thumbUrl) {
-            const img = document.createElement('img');
-            img.className = 'yt-thumb';
-            img.src = thumbUrl;
-            img.alt = item.title || 'Thumbnail YouTube';
-            img.loading = 'lazy';
-            card.appendChild(img);
-          }
+        items.forEach((vid) => {
+          const row = document.createElement('div');
+          row.className = 'yt-item';
 
           const meta = document.createElement('div');
           meta.className = 'yt-meta';
 
-          const titleEl = document.createElement('div');
-          titleEl.className = 'yt-item-title';
-          titleEl.textContent = item.title || 'Tanpa Judul';
+          const title = document.createElement('div');
+          title.className = 'yt-item-title';
+          title.textContent = `YouTube ID: ${vid}`;
 
-          const subEl = document.createElement('div');
-          subEl.className = 'yt-item-sub';
-          subEl.textContent = [channelName, lengthText, viewsText].filter(Boolean).join(' • ');
+          const sub = document.createElement('div');
+          sub.className = 'yt-item-sub';
+          sub.textContent = `youtu.be/${vid}`;
 
-          const actionsEl = document.createElement('div');
-          actionsEl.className = 'yt-item-actions';
+          meta.appendChild(title);
+          meta.appendChild(sub);
 
-          if (vid) {
-            const embedBtn = document.createElement('button');
-            embedBtn.type = 'button';
-            embedBtn.className = 'btn-sm active-green';
-            embedBtn.textContent = 'Putar Embed';
-            embedBtn.addEventListener('click', () => {
-              ytPlayingTitle.textContent = item.title || 'Pemutar YouTube';
-              ytIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1`;
-              ytExternalLink.href = watchUrl;
-              ytEmbedBox.classList.add('active');
-            });
-            actionsEl.appendChild(embedBtn);
-          }
+          const actions = document.createElement('div');
+          actions.className = 'yt-item-actions';
 
-          const openLink = document.createElement('a');
-          openLink.className = 'btn-sm';
-          openLink.href = watchUrl;
-          openLink.target = '_blank';
-          openLink.rel = 'noopener noreferrer';
-          openLink.textContent = 'Buka Link';
-          actionsEl.appendChild(openLink);
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'btn-sm active-green';
+          playBtn.textContent = 'Putar';
+          playBtn.addEventListener('click', () => playYouTubeVideoId(vid));
 
-          meta.appendChild(titleEl);
-          meta.appendChild(subEl);
-          meta.appendChild(actionsEl);
-          card.appendChild(meta);
-          ytResultsList.appendChild(card);
+          const extBtn = document.createElement('a');
+          extBtn.className = 'btn-sm';
+          extBtn.href = `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+          extBtn.target = '_blank';
+          extBtn.rel = 'noopener noreferrer';
+          extBtn.textContent = 'YouTube';
+
+          actions.appendChild(playBtn);
+          actions.appendChild(extBtn);
+
+          row.appendChild(meta);
+          row.appendChild(actions);
+          ytHistoryList.appendChild(row);
         });
       }
 
-      async function runYouTubeSerpSearch() {
-        const apiKey = (serpApiKeyInput.value || '').trim();
-        const query = (ytQueryInput.value || '').trim();
+      function initYouTubeDirect() {
+        renderYtHistory(loadYtHistory());
 
-        if (!apiKey) {
-          ytStatusText.textContent = 'Isi SerpApi API Key terlebih dahulu.';
-          return;
-        }
-        if (!query) {
-          ytStatusText.textContent = 'Masukkan kata kunci pencarian video YouTube.';
-          return;
-        }
-
-        try {
-          localStorage.setItem(SERP_STORAGE_KEY, apiKey);
-        } catch (_) {}
-
-        ytStatusText.textContent = 'Mencari video YouTube via SerpApi...';
-        ytSearchBtn.disabled = true;
-
-        try {
-          const endpoint = `https://serpapi.com/search.json?engine=youtube&search_query=${encodeURIComponent(query)}&api_key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(endpoint);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+        ytOpenSearchBtn.addEventListener('click', () => {
+          const q = (ytSearchQueryInput.value || '').trim();
+          if (!q) {
+            ytDirectStatus.textContent = 'Ketik kata kunci pencarian YouTube terlebih dahulu.';
+            return;
           }
-          const data = await response.json();
-          if (data.error) {
-            throw new Error(data.error);
-          }
-          const videos = Array.isArray(data.video_results) ? data.video_results : [];
-          ytStatusText.textContent = `Ditemukan ${videos.length} hasil video untuk "${query}".`;
-          renderYouTubeResults(videos);
-        } catch (err) {
-          ytStatusText.textContent = `Gagal memuat hasil SerpApi: ${err && err.message ? err.message : 'Kesalahan jaringan'}`;
-        } finally {
-          ytSearchBtn.disabled = false;
-        }
-      }
-
-      function initYouTubeSearch() {
-        try {
-          const savedKey = localStorage.getItem(SERP_STORAGE_KEY);
-          const fallbackKey =
-            DEFAULT_SERP_API_KEY && DEFAULT_SERP_API_KEY !== 'ISI_API_KEY_SERPAPI_ANDA_DI_SINI'
-              ? DEFAULT_SERP_API_KEY.trim()
-              : '';
-          const activeKey = (savedKey && savedKey.trim()) || fallbackKey;
-
-          if (activeKey && serpApiKeyInput) {
-            serpApiKeyInput.value = activeKey;
-            ytStatusText.textContent = savedKey
-              ? 'API Key tersimpan otomatis siap digunakan.'
-              : 'API Key bawaan otomatis terisi. Tekan Cari untuk memulai.';
-          }
-        } catch (_) {}
-
-        saveSerpKeyBtn.addEventListener('click', () => {
-          const keyVal = (serpApiKeyInput.value || '').trim();
-          try {
-            if (keyVal) localStorage.setItem(SERP_STORAGE_KEY, keyVal);
-            else localStorage.removeItem(SERP_STORAGE_KEY);
-          } catch (_) {}
-          ytStatusText.textContent = keyVal ? 'API Key SerpApi tersimpan di perangkat.' : 'API Key SerpApi dikosongkan.';
+          const searchUrl = `https://m.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+          ytDirectStatus.textContent = `Membuka hasil pencarian "${q}" di YouTube...`;
+          window.open(searchUrl, '_blank', 'noopener,noreferrer');
         });
 
-        ytSearchBtn.addEventListener('click', runYouTubeSerpSearch);
-        ytQueryInput.addEventListener('keydown', (e) => {
+        ytSearchQueryInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            runYouTubeSerpSearch();
+            ytOpenSearchBtn.click();
+          }
+        });
+
+        ytPlayDirectBtn.addEventListener('click', () => {
+          const vid = parseYouTubeId(ytDirectLinkInput.value);
+          playYouTubeVideoId(vid);
+        });
+
+        ytDirectLinkInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            ytPlayDirectBtn.click();
           }
         });
 
@@ -1787,7 +1749,7 @@
 
       buildGe31();
       initUI();
-      initYouTubeSearch();
+      initYouTubeDirect();
       setMainMode('PEQ');
 
       function loop() {
