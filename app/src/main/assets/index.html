@@ -518,8 +518,7 @@
     .yt-form-stack {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 7px;
     }
 
     .yt-search-row {
@@ -534,7 +533,7 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       font-size: 12px;
       outline: none;
     }
@@ -546,7 +545,7 @@
     .yt-status {
       font-size: 11px;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-top: 6px;
     }
 
     .yt-embed-box {
@@ -555,7 +554,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px;
-      margin-bottom: 10px;
+      margin-top: 8px;
     }
 
     .yt-embed-box.active {
@@ -583,16 +582,17 @@
     .yt-results-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .yt-item {
       display: flex;
-      gap: 9px;
+      gap: 8px;
       background: var(--bg-row);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: 9px;
+      padding: 7px 8px;
       align-items: center;
       justify-content: space-between;
     }
@@ -603,11 +603,9 @@
     }
 
     .yt-item-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-main);
-      line-height: 1.3;
-      margin-bottom: 3px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -620,8 +618,12 @@
 
     .yt-item-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
+    }
+
+    .yt-collapsible.collapsed .yt-body {
+      display: none;
     }
   </style>
 </head>
@@ -654,6 +656,44 @@
     <div class="card util-strip">
       <div class="link-tag">STEREO L - R LINKED</div>
       <button type="button" class="btn-sm" id="pinkNoiseBtn">Pink Noise: OFF</button>
+    </div>
+
+    <!-- Blok YouTube di Atas Panel DSP -->
+    <div class="card yt-collapsible" id="topYtCard">
+      <div class="graph-header" style="margin-bottom:0;">
+        <strong>YOUTUBE QUICK BAR</strong>
+        <button type="button" class="btn-sm" id="toggleTopYtBtn">Sembunyikan</button>
+      </div>
+
+      <div class="yt-body" style="margin-top:8px;">
+        <div class="yt-form-stack">
+          <div class="yt-search-row">
+            <input type="search" class="yt-input" id="ytSearchQueryInput" value="Adella" placeholder="Cari judul lagu / video di YouTube..." />
+            <button type="button" class="btn-sm active-green" id="ytOpenSearchBtn">Cari di YT</button>
+          </div>
+          <div class="yt-search-row">
+            <input type="text" class="yt-input" id="ytDirectLinkInput" placeholder="Tempel link YouTube atau ID video" />
+            <button type="button" class="btn-sm" id="ytPlayDirectBtn">Putar Embed</button>
+          </div>
+        </div>
+
+        <div class="yt-status" id="ytDirectStatus">Ketik kata kunci lalu tekan Cari di YT, atau tempel link/ID video.</div>
+
+        <div class="yt-embed-box" id="ytEmbedBox">
+          <div class="graph-header">
+            <strong id="ytPlayingLabel">Pemutar YouTube</strong>
+            <button type="button" class="btn-sm" id="ytCloseEmbedBtn">Tutup</button>
+          </div>
+          <div class="yt-iframe-wrap">
+            <iframe id="ytIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-item-actions">
+            <a class="btn-sm active-green" id="ytOpenAppLink" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube / PiP</a>
+          </div>
+        </div>
+
+        <div class="yt-results-list" id="ytHistoryList"></div>
+      </div>
     </div>
 
     <!-- Tab DSP Utama -->
@@ -868,40 +908,16 @@
       </div>
     </div>
 
-    <!-- Tab YouTube Langsung (Tanpa API Key SerpApi) -->
+    <!-- Tab YT (Pintasan Fokus ke Blok YouTube di Atas) -->
     <div class="extra-view card" id="viewYT">
       <div class="graph-header">
         <strong>YOUTUBE DIRECT</strong>
-        <span class="graph-readout">Tanpa API Key</span>
+        <span class="graph-readout">Di Atas Konsol</span>
       </div>
-
-      <div class="yt-form-stack">
-        <div class="yt-search-row">
-          <input type="search" class="yt-input" id="ytSearchQueryInput" value="Adella" placeholder="Cari judul lagu / video di YouTube..." />
-          <button type="button" class="btn-sm active-green" id="ytOpenSearchBtn">Cari di YT</button>
-        </div>
-        <div class="yt-search-row">
-          <input type="text" class="yt-input" id="ytDirectLinkInput" placeholder="Tempel link YouTube atau ID video (contoh: dQw4w9WgXcQ)" />
-          <button type="button" class="btn-sm" id="ytPlayDirectBtn">Putar Embed</button>
-        </div>
-      </div>
-
-      <div class="yt-status" id="ytDirectStatus">Ketik kata kunci lalu tekan Cari di YT, atau tempel link/ID video untuk diputar langsung.</div>
-
-      <div class="yt-embed-box" id="ytEmbedBox">
-        <div class="graph-header">
-          <strong id="ytPlayingLabel">Pemutar YouTube</strong>
-          <button type="button" class="btn-sm" id="ytCloseEmbedBtn">Tutup</button>
-        </div>
-        <div class="yt-iframe-wrap">
-          <iframe id="ytIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="yt-item-actions">
-          <a class="btn-sm active-green" id="ytOpenAppLink" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube / PiP</a>
-        </div>
-      </div>
-
-      <div class="yt-results-list" id="ytHistoryList"></div>
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">
+        Blok pencarian & pemutar YouTube ditempatkan di bagian atas agar tetap mudah diakses sambil mengatur konsol DSP.
+      </p>
+      <button type="button" class="btn-sm active-green" id="focusTopYtBtn">Tampilkan & Fokus ke Blok YouTube</button>
     </div>
 
     <!-- Tab Media -->
@@ -1010,6 +1026,9 @@
       const connPill = document.getElementById('connPill');
       const connText = document.getElementById('connText');
 
+      const topYtCard = document.getElementById('topYtCard');
+      const toggleTopYtBtn = document.getElementById('toggleTopYtBtn');
+      const focusTopYtBtn = document.getElementById('focusTopYtBtn');
       const ytSearchQueryInput = document.getElementById('ytSearchQueryInput');
       const ytOpenSearchBtn = document.getElementById('ytOpenSearchBtn');
       const ytDirectLinkInput = document.getElementById('ytDirectLinkInput');
@@ -1462,7 +1481,7 @@
         if (!videoId) return;
         const current = loadYtHistory().filter((item) => item !== videoId);
         current.unshift(videoId);
-        const trimmed = current.slice(0, 8);
+        const trimmed = current.slice(0, 5);
         try {
           localStorage.setItem(YT_HISTORY_KEY, JSON.stringify(trimmed));
         } catch (_) {}
@@ -1474,12 +1493,14 @@
           ytDirectStatus.textContent = 'Format link atau ID video YouTube belum valid.';
           return;
         }
+        topYtCard.classList.remove('collapsed');
+        toggleTopYtBtn.textContent = 'Sembunyikan';
         const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
         ytPlayingLabel.textContent = `Video ID: ${videoId}`;
         ytIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1`;
         ytOpenAppLink.href = watchUrl;
         ytEmbedBox.classList.add('active');
-        ytDirectStatus.textContent = `Memutar video YouTube (${videoId}) tanpa API Key.`;
+        ytDirectStatus.textContent = `Memutar video (${videoId}) di atas konsol.`;
         saveYtHistoryItem(videoId);
       }
 
@@ -1530,8 +1551,25 @@
         });
       }
 
-      function initYouTubeDirect() {
+      function initYouTubeTop() {
         renderYtHistory(loadYtHistory());
+
+        toggleTopYtBtn.addEventListener('click', () => {
+          const collapsed = topYtCard.classList.toggle('collapsed');
+          toggleTopYtBtn.textContent = collapsed ? 'Buka YT' : 'Sembunyikan';
+        });
+
+        focusTopYtBtn.addEventListener('click', () => {
+          topYtCard.classList.remove('collapsed');
+          toggleTopYtBtn.textContent = 'Sembunyikan';
+          document.querySelectorAll('#bottomNav .nav-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.nav === 'DSP');
+          });
+          document.querySelectorAll('.extra-view').forEach((v) => {
+            v.classList.toggle('active', v.id === 'viewDSP');
+          });
+          topYtCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
 
         ytOpenSearchBtn.addEventListener('click', () => {
           const q = (ytSearchQueryInput.value || '').trim();
@@ -1540,7 +1578,7 @@
             return;
           }
           const searchUrl = `https://m.youtube.com/results?search_query=${encodeURIComponent(q)}`;
-          ytDirectStatus.textContent = `Membuka hasil pencarian "${q}" di YouTube...`;
+          ytDirectStatus.textContent = `Membuka pencarian "${q}" di YouTube...`;
           window.open(searchUrl, '_blank', 'noopener,noreferrer');
         });
 
@@ -1749,7 +1787,7 @@
 
       buildGe31();
       initUI();
-      initYouTubeDirect();
+      initYouTubeTop();
       setMainMode('PEQ');
 
       function loop() {
